@@ -55,6 +55,10 @@ body:not(.static) .static-note{display:none}
 .send[disabled]{opacity:.35;cursor:not-allowed}
 .msg{grid-column:1/-1;font-size:15px;color:#cfc8bb;min-height:1.4em}
 .msg.ok{color:#9be2a8}.msg.err{color:#ff9b8a}
+.who{grid-column:1/-1;font-size:14px;color:#bdb6a8;min-height:1.2em}
+.who b{color:var(--paper);font-weight:600;direction:ltr;unicode-bidi:isolate}
+.who button{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline;margin-inline-start:8px}
+.gnote{grid-column:1/-1;font-size:14px;color:#bdb6a8;margin:0}
 .res{margin-top:56px}
 .res .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .res h2{font-size:clamp(30px,3.4vw,46px)}
@@ -119,6 +123,8 @@ body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24
     <textarea id="comment" maxlength="500" placeholder="ليه اخترته؟ أو أي ملاحظة (اختياري)"></textarea>
     <button class="send" id="send" type="submit" disabled>ابعت صوتي</button>
     <div class="msg" id="msg" aria-live="polite"></div>
+    <p class="gnote" id="gnote" hidden>عشان كل واحد يصوّت مرة واحدة بس، هتدخل بحساب جوجل. اسمك وإيميلك مش بيتسجلوا جنب الصوت، والنتيجة مش بتبيّن مين اختار إيه.</p>
+    <div class="who" id="who"></div>
   </form>
 
   <div class="static-note" id="staticNote">التصويت مش متوصل دلوقتي. تقدر تتفرج على المشاريع وتنزّل الـ PDF بتاعها، وجرب تاني بعد شوية.</div>
@@ -134,7 +140,7 @@ body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24
 </main>
 <footer>كل الصور تصورات كونسبت للإلهام بس، مش تصميم نهائي</footer>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 const PROJECTS = [{"slug": "canyon", "en": "Shaq Galala", "ar": "شق الجلالة", "country": "مصر", "idea": "منتجع جوه وادي صحراوي: فيلات وفندق محفورين في حيطتين الشق، وكباري إزاز بينهم.", "accent": "#B4532A", "pdf": "pdf/Shaq_Galala.pdf"}, {"slug": "terraces", "en": "Marsa Daraj", "ar": "مرسى دَرَج", "country": "مصر", "idea": "قرية بيوت على 12 مدرج نازلة من الجبل لحد مرسى صغير، على خليج فاضي في جنوب سينا.", "accent": "#C2185B", "pdf": "pdf/Marsa_Daraj.pdf"}, {"slug": "island", "en": "Sambuk Island", "ar": "جزيرة سمبوك", "country": "السعودية", "idea": "جزيرة صخرية في لاجون على البحر الأحمر، كوبري حوالي 600 م من البر، وفيلات وفندق ومارينا.", "accent": "#2F6FE0", "pdf": "pdf/Sambuk_Island.pdf"}, {"slug": "siwa", "en": "KERSHEF · Siwa", "ar": "كرشيف · سيوة", "country": "مصر", "idea": "منتجع بيئي على شط بحيرة سيوة: البحيرة المالحة والنخل وبحر الرمال الأعظم في مشية واحدة.", "accent": "#2BB3B1", "pdf": "pdf/KERSHEF_Siwa.pdf"}];
 (() => {
@@ -154,7 +160,7 @@ function select(slug){
   const p = P.find(x => x.slug === slug);
   $("choice").innerHTML = `صوتك: <em>${esc(p.ar)}</em>`;
   $("send").disabled = false;
-  $("send").textContent = voted ? "غيّر صوتي" : "ابعت صوتي";
+  $("send").textContent = (SB && !session) ? "ادخل بجوجل وابعت صوتك" : voted ? "غيّر صوتي" : "ابعت صوتي";
   $("msg").textContent = ""; $("msg").className = "msg";
 }
 
@@ -180,8 +186,46 @@ const rpc = (fn, args) => fetch(`${SB}/rest/v1/rpc/${fn}`, {method: "POST", cach
   headers: {"apikey": SK, "Authorization": `Bearer ${SK}`, "Content-Type": "application/json"}, body: JSON.stringify(args)}).then(r => r.json());
 const getResults = () => (SB ? rpc("vote_results", {p_key: KEY}) : fetch(`api/results?key=${encodeURIComponent(KEY)}`, {cache: "no-store"}).then(r => r.json()))
   .then(j => { if (!j || typeof j.total !== "number") throw 0; return j; });
-const sendVote = b => SB ? rpc("cast_vote", {p_voter: b.voter, p_project: b.project, p_comment: b.comment})
-  : fetch("api/vote", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(r => r.json());
+/* ---- Google sign-in (Supabase Auth): one vote per Google account ---- */
+const SKEY = "vancore_sb_session";
+const jwtBody = t => { try { return JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return {}; } };
+let session = null; try { session = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) {}
+const saveSession = x => { session = x; if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); showWho(); };
+let authError = "";
+if (SB && location.hash.includes("access_token=")) {                 /* back from Google */
+  const h = new URLSearchParams(location.hash.slice(1)), at = h.get("access_token");
+  saveSession({access_token: at, refresh_token: h.get("refresh_token"), expires_at: Math.floor(Date.now() / 1000) + (+h.get("expires_in") || 3600), email: jwtBody(at).email || ""});
+  history.replaceState(null, "", location.pathname + location.search);
+} else if (SB && location.hash.includes("error")) {
+  authError = new URLSearchParams(location.hash.slice(1)).get("error_description") || "الدخول بجوجل ماكملش.";
+  history.replaceState(null, "", location.pathname + location.search);
+}
+async function token(){
+  if (!session) return null;
+  if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;
+  try {
+    const r = await fetch(`${SB}/auth/v1/token?grant_type=refresh_token`, {method: "POST", headers: {"apikey": SK, "Content-Type": "application/json"}, body: JSON.stringify({refresh_token: session.refresh_token})});
+    const j = await r.json(); if (!r.ok || !j.access_token) throw 0;
+    saveSession({access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || session.email});
+    return j.access_token;
+  } catch (e) { saveSession(null); return null; }
+}
+const signIn = () => { location.href = `${SB}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`; };
+function showWho(){
+  if (!SB || !$("who")) return;
+  $("gnote").hidden = !!session;
+  $("who").innerHTML = session ? `داخل بحساب <b>${esc(session.email)}</b><button type="button" id="out">خروج</button>` : "";
+  if (session) $("out").onclick = () => { saveSession(null); voted = null; localStorage.removeItem("vancore_voted"); if (pick) select(pick); };
+  if (pick) $("send").textContent = !session ? "ادخل بجوجل وابعت صوتك" : voted ? "غيّر صوتي" : "ابعت صوتي";
+}
+const rpcAs = (fn, args, tok) => fetch(`${SB}/rest/v1/rpc/${fn}`, {method: "POST", cache: "no-store",
+  headers: {"apikey": SK, "Authorization": `Bearer ${tok}`, "Content-Type": "application/json"}, body: JSON.stringify(args)}).then(r => r.json());
+const sendVote = async b => {
+  if (!SB) return fetch("api/vote", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(r => r.json());
+  const tok = await token();
+  if (!tok) return {error: "signin"};
+  return rpcAs("cast_vote", {p_project: b.project, p_comment: b.comment}, tok);
+};
 
 let last = null, skew = 0, staged = false, staging = false, tick = null;
 const now = () => Date.now() + skew;
@@ -249,20 +293,31 @@ const refresh = () => getResults().then(showResults).catch(() => {});
 
 $("ballot").addEventListener("submit", e => {
   e.preventDefault(); if (!pick) return;
+  if (SB && !session) { sessionStorage.setItem("vancore_pending", JSON.stringify({pick, comment: $("comment").value})); return signIn(); }
   $("send").disabled = true;
   sendVote({project: pick, voter: vid, comment: $("comment").value})
     .then(j => {
+      if (j.error === "signin") { saveSession(null); throw "signin"; }
       if (j.error === "closed") { if (j.results) showResults(j.results); throw "closed"; }
       if (!j.ok) throw 0;
       voted = pick; localStorage.setItem("vancore_voted", pick);
       $("msg").textContent = "صوتك اتسجل، شكراً! تقدر تغيّره لحد يوم الكشف."; $("msg").className = "msg ok";
       $("send").textContent = "غيّر صوتي"; $("comment").value = "";
       showResults(j.results); })
-    .catch(x => { $("msg").textContent = x === "closed" ? "التصويت خلص خلاص." : "الصوت ماوصلش. اتأكد من النت وجرب تاني."; $("msg").className = "msg err"; })
+    .catch(x => { $("msg").textContent = x === "closed" ? "التصويت خلص خلاص." : x === "signin" ? "لازم تدخل بحساب جوجل الأول. دوس على الزرار تاني." : "الصوت ماوصلش. اتأكد من النت وجرب تاني."; $("msg").className = "msg err"; if (x === "signin") select(pick); })
     .finally(() => { $("send").disabled = false; });
 });
 
-P = PROJECTS; render();
+P = PROJECTS; render(); showWho();
+if (authError) { $("msg").textContent = authError; $("msg").className = "msg err"; }
+if (SB && session) {
+  if (!localStorage.getItem("vancore_voted")) voted = null;          /* the old per-browser flag means nothing now */
+  token().then(tok => tok && rpcAs("my_vote", {}, tok)).then(m => {
+    if (m && m.project) { voted = m.project; localStorage.setItem("vancore_voted", m.project); select(m.project); $("msg").textContent = "إنت صوّت قبل كده بالحساب ده. تقدر تغيّر صوتك."; $("msg").className = "msg"; }
+    const pend = JSON.parse(sessionStorage.getItem("vancore_pending") || "null"); sessionStorage.removeItem("vancore_pending");
+    if (pend && P.some(p => p.slug === pend.pick)) { select(pend.pick); $("comment").value = pend.comment || ""; $("ballot").requestSubmit(); }
+  }).catch(() => {});
+} else if (SB) { voted = null; localStorage.removeItem("vancore_voted"); }
 getResults().then(R => { showResults(R); setInterval(refresh, present ? 15000 : 60000); })
   .catch(() => document.body.classList.add("static"));   /* backend not reachable: browse + PDFs only */
 })();
