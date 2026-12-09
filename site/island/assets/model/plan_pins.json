@@ -1,0 +1,51 @@
+{
+ "pins": {
+  "arrival": [
+   92.98,
+   59.67
+  ],
+  "bridge": [
+   61.98,
+   57.75
+  ],
+  "hotel": [
+   27.37,
+   51.02
+  ],
+  "villas_east": [
+   41.72,
+   47.76
+  ],
+  "villas_west": [
+   13.96,
+   42.37
+  ],
+  "marina": [
+   8.9,
+   55.6
+  ],
+  "beach": [
+   26.74,
+   83.58
+  ],
+  "boardwalk": [
+   26.93,
+   74.67
+  ],
+  "turtle": [
+   23.98,
+   13.88
+  ]
+ },
+ "villas": {
+  "east": 18,
+  "west": 18
+ },
+ "villas_total": 36,
+ "mangroves": 211,
+ "bridge_span_m": 685,
+ "island_ha": 25.1,
+ "vex": 4.0,
+ "plan_m_per_px": 0.875,
+ "frames": 36
+}

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صوّت للمشروع · Vancore</title>
+<link rel="stylesheet" href="site/shared/fonts/fonts.css">
+<style>
+:root{--ink:#16181D;--paper:#F4EFE6;--card:#FBF8F2;--line:#E2D9CA;--muted:#6E6A63;--gold:#C9A24A}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.6 'IBM Plex Sans Arabic','Tajawal',Tahoma,sans-serif}
+h1,h2,h3{margin:0;font-family:'Reem Kufi','Cairo',sans-serif;line-height:1.15}
+.wrap{width:min(1240px,92vw);margin-inline:auto}
+header{background:var(--ink);color:var(--paper);padding:clamp(56px,9vw,110px) 0 clamp(70px,10vw,130px);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--paper);border-radius:50% 50% 0 0/100% 100% 0 0}
+.kick{display:inline-flex;gap:10px;align-items:center;font:600 14px/1 'Cairo';letter-spacing:.04em;color:var(--gold)}
+.kick::before{content:"";width:30px;height:2px;background:currentColor}
+header h1{font-size:clamp(44px,7vw,104px);margin-top:18px}
+header p{max-width:60ch;color:#cfc8bb;font-size:clamp(18px,1.6vw,22px);margin-top:16px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.steps span{font:600 14px/1 'Cairo';padding:10px 14px;border:1px solid rgba(244,239,230,.25);border-radius:99px;color:#e9e2d4}
+.steps b{color:var(--gold);margin-inline-end:6px}
+main{padding:10px 0 120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:24px;margin-top:-30px;position:relative;z-index:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s;cursor:pointer;outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px rgba(22,24,29,.12)}
+.card.sel{border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 25%,transparent),0 18px 40px rgba(22,24,29,.14)}
+.ph{position:relative;aspect-ratio:16/10;background:#ddd center/cover}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+.ph .cty{position:absolute;top:14px;right:14px;z-index:1;font:700 13px/1 'Cairo';padding:8px 12px;border-radius:99px;background:rgba(251,248,242,.92);color:var(--ink)}
+.ph .en{position:absolute;bottom:12px;left:16px;z-index:1;color:#fff;font:600 15px/1 'Cairo';direction:ltr;opacity:.9}
+.tick{position:absolute;top:12px;left:12px;z-index:1;width:40px;height:40px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.card.sel .tick{transform:scale(1)}
+.bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1;border-top:6px solid var(--a)}
+.bd h2{font-size:28px}
+.bd p{margin:0;color:var(--muted);font-size:16px;flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;font:700 15px/1 'Cairo';padding:12px 16px;border-radius:12px;text-align:center}
+.btn.open{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.btn.open:hover,.btn.open:focus-visible{border-color:var(--ink)}
+.btn.pick{background:var(--a);color:#fff;flex:1}
+.btn.pdf{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.btn.pdf:hover,.btn.pdf:focus-visible{border-color:var(--ink)}
+.static-note{margin-top:40px;padding:22px 24px;border-radius:18px;background:#fff;border:2px dashed var(--line);color:var(--muted);font-size:16px}
+body.static .ballot,body.static .res{display:none}
+body:not(.static) .static-note{display:none}
+.card.sel .btn.pick{background:var(--ink)}
+.ballot{margin-top:40px;background:var(--ink);color:var(--paper);border-radius:22px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 24px;align-items:end}
+.ballot h3{font-size:26px;grid-column:1/-1}
+.ballot h3 em{font-style:normal;color:var(--gold)}
+.ballot textarea{grid-column:1;width:100%;min-height:76px;resize:vertical;border-radius:14px;border:1px solid #3a3d45;background:#20232a;color:var(--paper);padding:14px 16px;font:inherit;font-size:16px}
+.ballot textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.send{all:unset;cursor:pointer;background:var(--gold);color:var(--ink);font:800 18px/1 'Cairo';padding:18px 28px;border-radius:14px;text-align:center}
+.send[disabled]{opacity:.35;cursor:not-allowed}
+.msg{grid-column:1/-1;font-size:15px;color:#cfc8bb;min-height:1.4em}
+.msg.ok{color:#9be2a8}.msg.err{color:#ff9b8a}
+.res{margin-top:56px}
+.res .hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.res h2{font-size:clamp(30px,3.4vw,46px)}
+.res .tot{font:700 16px/1 'Cairo';color:var(--muted)}
+.locked{margin-top:18px;padding:22px;border:2px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
+.bars{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:14px;align-items:center}
+.bar b{font:700 18px/1.2 'Cairo'}
+.bar .tr{height:22px;border-radius:99px;background:#e7dfd1;overflow:hidden}
+.bar .fl{height:100%;width:0;background:var(--a);border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar .n{font:700 16px/1 'Cairo';text-align:left;direction:ltr}
+.bar.lead b::after{content:" ★";color:var(--gold)}
+.cm{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.cm div{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--a);border-radius:14px;padding:14px 16px;font-size:15px}
+.cm small{display:block;color:var(--muted);font:600 12px/1 'Cairo';margin-bottom:6px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px;text-align:center}
+/* presenter view: ?results */
+body.present header,body.present .grid,body.present .ballot,body.present .static-note,body.present footer{display:none}
+body.present .res{margin-top:6vh}
+body.present .res h2{font-size:clamp(40px,5vw,80px)}
+body.present .bar{grid-template-columns:220px minmax(0,1fr) 120px}
+body.present .bar b{font-size:28px}body.present .bar .tr{height:40px}body.present .bar .n{font-size:26px}
+/* countdown + reveal */
+.cd{display:flex;justify-content:center;gap:14px;margin:6px 0 14px}
+.cd div{min-width:84px;padding:14px 10px;border-radius:16px;background:var(--ink);color:var(--paper);text-align:center}
+.cd b{display:block;font:800 40px/1 'Cairo';color:var(--gold)}
+.cd small{font:600 13px/1 'Cairo';color:#bdb6a8}
+.locked p{margin:0;font-size:17px}
+.go{all:unset;cursor:pointer;margin-top:18px;background:var(--gold);color:var(--ink);font:800 22px/1 'Cairo';padding:20px 40px;border-radius:18px;display:inline-block}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar{transition:opacity .7s ease,transform .7s ease}
+.bar.wait{opacity:0;transform:translateY(18px)}
+.win{margin-top:26px;padding:26px;border-radius:22px;background:var(--a);color:#fff;text-align:center;font:800 clamp(26px,3.6vw,52px)/1.2 'Cairo';animation:pop .8s cubic-bezier(.2,1.4,.4,1)}
+.win small{display:block;font:600 16px/1.4 'Cairo';opacity:.85;margin-bottom:6px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.peek{display:inline-block;margin-inline-start:10px;padding:4px 10px;border-radius:99px;background:#ffe9a8;color:#6b4e00;font:700 13px/1.3 'Cairo';vertical-align:middle}
+body.closed .ballot{display:none}
+.closedmsg{display:none;margin-top:40px;padding:22px 24px;border-radius:18px;background:var(--ink);color:var(--paper);font-size:17px}
+body.closed:not(.static):not(.present) .closedmsg{display:block}
+body.present .cd div{min-width:150px;padding:26px 14px}body.present .cd b{font-size:84px}body.present .cd small{font-size:20px}
+body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24px}
+@media (max-width:640px){.cd{gap:8px}.cd div{min-width:64px;padding:10px 6px}.cd b{font-size:28px}}
+@media (max-width:640px){.ballot{grid-template-columns:1fr}.send{width:100%;box-sizing:border-box}.bar{grid-template-columns:96px minmax(0,1fr) 64px;gap:10px}.bar b{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kick">Vancore Studio · تصويت داخلي للفريق</div>
+    <h1>أنهي مشروع نعمله الأول؟</h1>
+    <p>دي المشاريع اللي عملناها في مصر والسعودية. افتح كل مشروع وشوفه على راحتك، وبعدين اختار واحد بس وابعت صوتك. التصويت من غير أسامي، <span id="revealLine">والنتيجة بتتكشف يوم الاتنين</span>.</p>
+    <div class="steps"><span><b>1</b>افتح المشاريع</span><span><b>2</b>اختار واحد</span><span><b>3</b>ابعت صوتك</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid" role="radiogroup" aria-label="المشاريع"></div>
+
+  <form class="ballot" id="ballot">
+    <h3 id="choice">اختار مشروع من فوق</h3>
+    <textarea id="comment" maxlength="500" placeholder="ليه اخترته؟ أو أي ملاحظة (اختياري)"></textarea>
+    <button class="send" id="send" type="submit" disabled>ابعت صوتي</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </form>
+
+  <div class="static-note" id="staticNote">التصويت مش متوصل دلوقتي. تقدر تتفرج على المشاريع وتنزّل الـ PDF بتاعها، وجرب تاني بعد شوية.</div>
+  <div class="closedmsg">التصويت خلص. شكراً لكل اللي صوّت! النتيجة تحت.</div>
+
+  <section class="res" id="res">
+    <div class="hd"><h2 id="resH">النتيجة</h2><span class="tot" id="tot"></span></div>
+    <div class="locked" id="locked"></div>
+    <div class="bars" id="bars" hidden></div>
+    <div id="winBox"></div>
+    <div class="cm" id="cm" hidden></div>
+  </section>
+</main>
+<footer>كل الصور تصورات كونسبت للإلهام بس، مش تصميم نهائي</footer>
+
+<script src="config.js"></script>
+<script>
+const PROJECTS = [{"slug": "canyon", "en": "Shaq Galala", "ar": "شق الجلالة", "country": "مصر", "idea": "منتجع جوه وادي صحراوي: فيلات وفندق محفورين في حيطتين الشق، وكباري إزاز بينهم.", "accent": "#B4532A", "pdf": "pdf/Shaq_Galala.pdf"}, {"slug": "terraces", "en": "Marsa Daraj", "ar": "مرسى دَرَج", "country": "مصر", "idea": "قرية بيوت على 12 مدرج نازلة من الجبل لحد مرسى صغير، على خليج فاضي في جنوب سينا.", "accent": "#C2185B", "pdf": "pdf/Marsa_Daraj.pdf"}, {"slug": "island", "en": "Sambuk Island", "ar": "جزيرة سمبوك", "country": "السعودية", "idea": "جزيرة صخرية في لاجون على البحر الأحمر، كوبري حوالي 600 م من البر، وفيلات وفندق ومارينا.", "accent": "#2F6FE0", "pdf": "pdf/Sambuk_Island.pdf"}, {"slug": "siwa", "en": "KERSHEF · Siwa", "ar": "كرشيف · سيوة", "country": "مصر", "idea": "منتجع بيئي على شط بحيرة سيوة: البحيرة المالحة والنخل وبحر الرمال الأعظم في مشية واحدة.", "accent": "#2BB3B1", "pdf": "pdf/KERSHEF_Siwa.pdf"}];
+(() => {
+const $ = id => document.getElementById(id);
+const present = new URLSearchParams(location.search).has("results");
+if (present) document.body.classList.add("present");
+let P = [], pick = null, voted = null;
+const vid = (() => { let v = localStorage.getItem("vancore_vote_id");
+  if (!v) { const a = new Uint8Array(16); crypto.getRandomValues(a); v = [...a].map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("vancore_vote_id", v); }
+  return v; })();
+voted = localStorage.getItem("vancore_voted");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function select(slug){
+  pick = slug;
+  document.querySelectorAll(".card").forEach(c => { const on = c.dataset.s === slug; c.classList.toggle("sel", on); c.setAttribute("aria-checked", on); c.querySelector(".pick").textContent = on ? "✓ اخترته" : "اختار ده"; });
+  const p = P.find(x => x.slug === slug);
+  $("choice").innerHTML = `صوتك: <em>${esc(p.ar)}</em>`;
+  $("send").disabled = false;
+  $("send").textContent = voted ? "غيّر صوتي" : "ابعت صوتي";
+  $("msg").textContent = ""; $("msg").className = "msg";
+}
+
+function render(){
+  $("grid").innerHTML = P.map(p => `
+    <article class="card" style="--a:${p.accent}" data-s="${p.slug}" tabindex="0" role="radio" aria-checked="false" aria-label="${esc(p.ar)}">
+      <div class="ph" style="background-image:url('site/${p.slug}/assets/hero.jpg')"><span class="cty">${esc(p.country)}</span><span class="en">${esc(p.en)}</span><span class="tick">✓</span></div>
+      <div class="bd"><h2>${esc(p.ar)}</h2><p>${esc(p.idea)}</p>
+        <div class="row"><a class="btn open" href="site/${p.slug}/index.html" target="_blank" rel="noopener">افتح المشروع ↗</a><a class="btn pdf" href="${p.pdf}" target="_blank" rel="noopener">PDF ↓</a><button type="button" class="btn pick">اختار ده</button></div></div>
+    </article>`).join("");
+  document.querySelectorAll(".card").forEach(c => {
+    c.addEventListener("click", e => { if (e.target.closest(".open")) return; select(c.dataset.s); });
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(c.dataset.s); } });
+  });
+  if (voted && P.some(p => p.slug === voted)) { select(voted); $("send").textContent = "غيّر صوتي"; $("msg").textContent = "إنت صوّت قبل كده. تقدر تغيّر صوتك."; }
+}
+
+/* ---- backend: Supabase (config.js) or the office server (api/...) ---- */
+const CFG = window.VOTE_CONFIG || {};
+const SB = (CFG.supabaseUrl || "").trim().replace(/\/+$/, ""), SK = (CFG.supabaseKey || "").trim();
+const KEY = new URLSearchParams(location.search).get("key") || "";
+const rpc = (fn, args) => fetch(`${SB}/rest/v1/rpc/${fn}`, {method: "POST", cache: "no-store",
+  headers: {"apikey": SK, "Authorization": `Bearer ${SK}`, "Content-Type": "application/json"}, body: JSON.stringify(args)}).then(r => r.json());
+const getResults = () => (SB ? rpc("vote_results", {p_key: KEY}) : fetch(`api/results?key=${encodeURIComponent(KEY)}`, {cache: "no-store"}).then(r => r.json()))
+  .then(j => { if (!j || typeof j.total !== "number") throw 0; return j; });
+const sendVote = b => SB ? rpc("cast_vote", {p_voter: b.voter, p_project: b.project, p_comment: b.comment})
+  : fetch("api/vote", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(r => r.json());
+
+let last = null, skew = 0, staged = false, staging = false, tick = null;
+const now = () => Date.now() + skew;
+const arDate = d => d.toLocaleString("ar-EG", {weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo"});
+
+function countdown(){
+  if (!last || last.counts) return;
+  const ms = Date.parse(last.reveal) - now(), s = Math.max(0, Math.floor(ms / 1000));
+  const u = [[Math.floor(s / 86400), "يوم"], [Math.floor(s % 86400 / 3600), "ساعة"], [Math.floor(s % 3600 / 60), "دقيقة"], [s % 60, "ثانية"]];
+  const cd = $("cd"); if (cd) cd.innerHTML = u.map(([n, l]) => `<div><b>${String(n).padStart(2, "0")}</b><small>${l}</small></div>`).join("");
+  if (ms <= 0) { clearInterval(tick); tick = null; setTimeout(refresh, 1500); }
+}
+
+function setW(el, R, max){ const n = R.counts[el.dataset.s] || 0, pc = R.total ? Math.round(100 * n / R.total) : 0;
+  el.querySelector(".n").textContent = `${n} · ${pc}%`;
+  requestAnimationFrame(() => el.querySelector(".fl").style.width = (R.total ? 100 * n / max : 0) + "%"); }
+
+function drawBars(R, stage){
+  const max = Math.max(1, ...Object.values(R.counts));
+  const lead = R.total ? Object.keys(R.counts).filter(k => R.counts[k] === max) : [];
+  const sorted = [...P].sort((a, b) => (R.counts[b.slug] || 0) - (R.counts[a.slug] || 0));
+  const bars = $("bars"); bars.hidden = false;
+  if (bars.children.length !== P.length) bars.innerHTML = P.map(p => `<div class="bar" style="--a:${p.accent}" data-s="${p.slug}"><b>${esc(p.ar)}</b><div class="tr"><div class="fl"></div></div><span class="n"></span></div>`).join("");
+  sorted.forEach(p => bars.appendChild(bars.querySelector(`[data-s="${p.slug}"]`)));
+  const els = [...bars.children];
+  const finish = () => {
+    els.forEach(el => el.classList.toggle("lead", lead.includes(el.dataset.s)));
+    $("cm").innerHTML = R.comments.map(c => { const p = P.find(x => x.slug === c.project) || {}; return `<div style="--a:${p.accent || "#999"}"><small>${esc(p.ar || "")}</small>${esc(c.comment)}</div>`; }).join("");
+    $("cm").hidden = !R.comments.length;
+    const w = lead.map(s => P.find(p => p.slug === s));
+    $("winBox").innerHTML = R.total && !R.preview ? `<div class="win" style="--a:${w[0].accent}"><small>${w.length > 1 ? "تعادل بين" : "المشروع اللي هنعمله الأول"}</small>${w.map(p => esc(p.ar)).join(" و ")}</div>` : "";
+  };
+  if (!stage) { els.forEach(el => setW(el, R, max)); return finish(); }
+  staging = true; $("cm").hidden = true; $("winBox").innerHTML = "";
+  els.forEach(el => { el.classList.add("wait"); el.classList.remove("lead"); el.querySelector(".fl").style.width = "0"; el.querySelector(".n").textContent = ""; });
+  [...els].reverse().forEach((el, i) => setTimeout(() => { el.classList.remove("wait"); setW(el, R, max); }, 500 + i * 1600));
+  setTimeout(() => { staging = false; finish(); }, 500 + els.length * 1600 + 600);
+}
+
+function showResults(R){
+  last = R; if (R.now) skew = Date.parse(R.now) - Date.now();
+  document.body.classList.toggle("closed", !!R.revealed);
+  $("tot").textContent = `${R.total} صوت`;
+  $("revealLine").textContent = R.revealed ? "والنتيجة اتكشفت" : `والنتيجة بتتكشف ${arDate(new Date(R.reveal))}`;
+  if (!R.counts) {                                    /* before the reveal: countdown only */
+    $("resH").textContent = "النتيجة بتتكشف بعد";
+    $("bars").hidden = true; $("cm").hidden = true; $("winBox").innerHTML = "";
+    if (!$("cd")) $("locked").innerHTML = `<div class="cd" id="cd"></div><p>${arDate(new Date(R.reveal))}. لحد الوقت ده النتيجة مقفولة، والتصويت مفتوح وتقدر تغيّر صوتك.</p>`;
+    $("locked").hidden = false; countdown(); if (!tick) tick = setInterval(countdown, 1000);
+    return;
+  }
+  $("resH").innerHTML = R.preview ? `النتيجة لحد دلوقتي <span class="peek">معاينة ليك بس</span>` : "النتيجة النهائية";
+  if (present && !staged && !R.preview) {            /* presenter: wait for the click, then reveal last place to first */
+    $("bars").hidden = true; $("cm").hidden = true;
+    $("locked").hidden = false;
+    if (!$("go")) { $("locked").innerHTML = `<p>${R.total} صوت. النتيجة جاهزة.</p><button class="go" id="go" type="button">اكشف النتيجة</button>`;
+      $("go").onclick = () => { staged = true; $("locked").hidden = true; drawBars(last, true); }; }
+    return;
+  }
+  if (staging) return;
+  $("locked").hidden = true; drawBars(R, false);
+}
+
+const refresh = () => getResults().then(showResults).catch(() => {});
+
+$("ballot").addEventListener("submit", e => {
+  e.preventDefault(); if (!pick) return;
+  $("send").disabled = true;
+  sendVote({project: pick, voter: vid, comment: $("comment").value})
+    .then(j => {
+      if (j.error === "closed") { if (j.results) showResults(j.results); throw "closed"; }
+      if (!j.ok) throw 0;
+      voted = pick; localStorage.setItem("vancore_voted", pick);
+      $("msg").textContent = "صوتك اتسجل، شكراً! تقدر تغيّره لحد يوم الكشف."; $("msg").className = "msg ok";
+      $("send").textContent = "غيّر صوتي"; $("comment").value = "";
+      showResults(j.results); })
+    .catch(x => { $("msg").textContent = x === "closed" ? "التصويت خلص خلاص." : "الصوت ماوصلش. اتأكد من النت وجرب تاني."; $("msg").className = "msg err"; })
+    .finally(() => { $("send").disabled = false; });
+});
+
+P = PROJECTS; render();
+getResults().then(R => { showResults(R); setInterval(refresh, present ? 15000 : 60000); })
+  .catch(() => document.body.classList.add("static"));   /* backend not reachable: browse + PDFs only */
+})();
+</script>
+</body>
+</html>

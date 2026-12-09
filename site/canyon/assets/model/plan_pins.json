@@ -1,0 +1,46 @@
+{
+ "pins": {
+  "arrival": [
+   64.02,
+   6.08
+  ],
+  "bridge": [
+   53.66,
+   50.58
+  ],
+  "homes_west": [
+   31.71,
+   28.06
+  ],
+  "homes_east": [
+   70.12,
+   61.79
+  ],
+  "oasis": [
+   44.51,
+   49.79
+  ],
+  "spa": [
+   31.71,
+   48.36
+  ],
+  "trail": [
+   65.55,
+   36.02
+  ],
+  "lookout": [
+   70.12,
+   77.45
+  ]
+ },
+ "homes": {
+  "west": 158,
+  "east": 93
+ },
+ "lanterns": 101,
+ "bridge_span_m": 454,
+ "bridge_height_m": 180.0,
+ "depth_m": 360,
+ "plan_m_per_px": 1.025,
+ "frames": 36
+}

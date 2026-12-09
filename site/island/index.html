@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جزيرة سمبوك · Sambuk Island · مشروع خيالي</title>
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{--white:#FFFFFF;--sea:#0B3D91;--aqua:#5FD3E6;--coral:#FF6B4A;--ink:#1B2A44;--mute:#5C6B85;--rule:#C9D3E6;--foam:#EEF8FB;
+ --m:clamp(20px,6.25vw,120px);--hf:'Alexandria',Tahoma,'Segoe UI',sans-serif;--bf:'Noto Sans Arabic',Tahoma,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font-family:var(--bf);font-size:clamp(17px,1.25vw,24px);line-height:1.65;overflow-x:hidden}
+img{max-width:100%}
+h1,h2,h3{font-family:var(--hf);color:var(--sea);margin:0;letter-spacing:0;font-weight:600}
+h1{font-size:clamp(52px,8vw,136px);line-height:1.08;font-weight:700}
+h2{font-size:clamp(30px,3.3vw,60px);line-height:1.25}
+h3{font-size:clamp(20px,1.6vw,30px);line-height:1.35}
+p{margin:0}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.mute{color:var(--mute)} .coral{color:var(--coral)!important} .small{font-size:.82em}
+.num{font-family:var(--hf);font-weight:700;color:var(--sea);line-height:1;font-variant-numeric:tabular-nums}
+.wrap{padding:clamp(72px,9vw,160px) var(--m)}
+.kicker{display:flex;align-items:baseline;gap:20px;border-top:2px solid var(--sea);padding-top:16px;margin-bottom:clamp(24px,3vw,48px)}
+.kicker .no{font-family:var(--hf);font-weight:600;color:var(--coral);font-variant-numeric:tabular-nums}
+.kicker .lbl{font-weight:600;color:var(--sea)}
+.g{display:grid;gap:clamp(24px,2.6vw,48px)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cell{border-top:2px solid var(--sea);padding-top:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell.thin{border-top:1px solid var(--rule)} .cell.pick{border-top:6px solid var(--coral)}
+.lead{font-size:clamp(19px,1.6vw,32px);line-height:1.6;max-width:62ch}
+.tag{font-size:.85em;font-weight:600;color:var(--coral)}
+.note{font-size:.8em;color:var(--mute);border-top:1px solid var(--rule);padding-top:12px;margin-top:clamp(24px,3vw,48px)}
+.sea{background:var(--sea);color:#DCE6F7}.sea h2,.sea h3{color:#fff}.sea .num{color:var(--aqua)}.sea .mute{color:#9FB3D9}
+.sea .kicker{border-top-color:var(--aqua)}.sea .kicker .lbl{color:var(--aqua)}.sea .cell{border-top-color:var(--aqua)}.sea .cell.pick{border-top-color:var(--coral)}
+.js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+/* top bar */
+#bar{position:fixed;top:0;right:0;left:0;height:3px;z-index:50;pointer-events:none}
+#bar i{display:block;height:100%;width:0;background:var(--coral);margin-right:0}
+.badge{position:fixed;top:14px;left:14px;z-index:40;background:rgba(255,255,255,.92);color:var(--sea);font-size:13px;font-weight:600;padding:6px 12px;border:1px solid var(--rule);font-family:var(--bf)}
+/* hero */
+#hero{position:relative;height:100vh;min-height:560px;overflow:hidden;background:#0d3b4a}
+#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 2.4s ease-out}
+#hero.on img{transform:scale(1)}
+#hero .veil{position:absolute;inset:0;background:linear-gradient(270deg,rgba(11,61,145,.86) 0%,rgba(11,61,145,.55) 42%,rgba(11,61,145,0) 72%)}
+#hero .txt{position:absolute;right:var(--m);top:50%;transform:translateY(-50%);width:min(760px,calc(100% - 2*var(--m)));color:#fff;display:flex;flex-direction:column;gap:clamp(14px,1.6vw,28px)}
+#hero h1{color:#fff}
+#hero .en{font-family:var(--hf);font-size:clamp(20px,2vw,36px);font-weight:600;color:var(--aqua)}
+#hero .lead{color:#E6EEFA}
+#hero .fic{align-self:flex-start;background:var(--coral);color:#fff;font-weight:600;font-size:.85em;padding:6px 14px}
+#hero .src{position:absolute;right:var(--m);bottom:24px;color:#cfe0f5;font-size:13px}
+#hero .cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);color:#fff;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.85}
+#hero .cue::after{content:"";width:2px;height:36px;background:linear-gradient(#fff,transparent);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{opacity:0}}
+/* summary numbers */
+.big3 .num{font-size:clamp(64px,8vw,150px)}
+/* score table */
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:clamp(24px,3vw,48px)}
+table.sc{border-collapse:collapse;width:100%;min-width:900px;font-size:.92em}
+.sc th{font-family:var(--hf);font-weight:600;color:var(--sea);text-align:center;border-bottom:2px solid var(--sea);padding:10px 8px;vertical-align:bottom;font-size:.85em;line-height:1.35}
+.sc th:first-child,.sc td:first-child{text-align:right}
+.sc th small{display:block;color:var(--coral);font-weight:600}
+.sc td{border-bottom:1px solid var(--rule);padding:12px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.sc td.t{font-family:var(--hf);font-weight:700;color:var(--sea)}
+.sc td.t b{display:block;height:6px;background:var(--rule);margin-top:6px}
+.sc tr.win td{background:var(--foam)} .sc tr.win td:first-child,.sc tr.win td.t{color:var(--coral)} .sc tr.win td.t b{background:var(--coral)}
+.sc .d{display:inline-block;width:1.7em;height:1.7em;line-height:1.7em;border-radius:50%;font-size:.85em}
+.sc .s5{background:var(--sea);color:#fff}.sc .s4{background:#3F6CB8;color:#fff}.sc .s3{background:#A9BEE3;color:var(--ink)}.sc .s2{background:#DCE6F5;color:var(--ink)}.sc .s1{background:#F1F4FA;color:var(--mute)}
+/* site */
+.aer{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#0d3b4a}
+.aer img,.aer svg{position:absolute;inset:0;width:100%;height:100%}
+.aer img{object-fit:cover}
+.pin{position:absolute;transform:translate(50%,-50%);background:rgba(255,255,255,.94);color:var(--sea);font-size:clamp(11px,.85vw,16px);font-weight:600;padding:4px 10px;white-space:nowrap;border-right:4px solid var(--coral)}
+.pin.c{border-right-color:var(--aqua)}
+.scalebar{position:absolute;left:3%;bottom:6%;color:#fff;font-size:clamp(10px,.8vw,14px);display:flex;flex-direction:column;gap:4px}
+.scalebar i{display:block;height:4px;background:#fff;width:calc(100% * 0)}
+.prof{position:relative;margin-top:clamp(32px,4vw,64px)}
+.prof svg{display:block;width:100%;height:clamp(160px,18vw,340px)}
+.prof .lab{display:flex;justify-content:space-between;font-size:.8em;margin-top:8px;gap:8px;position:relative}
+.prof .isl{position:absolute;top:0;height:100%;background:rgba(255,107,74,.10);pointer-events:none}
+.prof .il{position:absolute;color:var(--coral);font-weight:700;font-size:.8em;transform:translateX(50%);white-space:nowrap}
+/* heritage */
+.her .cell p{font-size:.92em}
+.idea{counter-increment:idea}
+/* nature */
+.nat .num{font-size:clamp(42px,4.4vw,80px);white-space:nowrap}.nat .num.w{font-size:clamp(34px,3.2vw,60px)}
+/* ===== bridge drive ===== */
+#drive{position:relative;height:700vh;background:#071c3f}
+#drive .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#071c3f}
+.layer{position:absolute;inset:0;opacity:0;will-change:opacity}
+.layer img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+#world{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;will-change:transform}
+#world img,#world svg{position:absolute;left:0;top:0;width:1600px;height:900px}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,28,63,.82) 0%,rgba(7,28,63,0) 38%),linear-gradient(180deg,rgba(7,28,63,.55) 0%,rgba(7,28,63,0) 22%);pointer-events:none}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(7,28,63,.6)}
+.hud .top{position:absolute;top:clamp(56px,6vh,80px);right:var(--m);left:var(--m);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hud .ttl{display:flex;flex-direction:column;gap:6px;max-width:560px}
+.hud .ttl .k{color:var(--aqua);font-weight:600;font-size:.85em;border-top:2px solid var(--aqua);padding-top:10px}
+.hud .ttl h2{color:#fff;font-size:clamp(26px,2.6vw,48px)}
+.mini{width:clamp(150px,22vw,380px);aspect-ratio:800/340;border:2px solid #fff;background:#0d3b4a;box-shadow:0 8px 30px rgba(0,0,0,.35);position:relative;flex:none}
+.mini svg{display:block;width:100%;height:100%}
+.mini .mc{position:absolute;bottom:0;right:0;left:0;font-size:11px;line-height:1.5;color:#fff;background:rgba(7,28,63,.7);padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .bot{position:absolute;right:var(--m);left:var(--m);bottom:clamp(110px,14vh,150px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.cap{max-width:620px;display:flex;flex-direction:column;gap:6px;min-height:6.5em}
+.cap h3{color:#fff;font-size:clamp(22px,2vw,38px)}
+.cap p{color:#DCE6F7;font-size:clamp(15px,1.1vw,22px)}
+.cap .src{font-size:12px;color:var(--aqua);font-weight:600;letter-spacing:0}
+.cap.ai .src{color:#FFB29E}
+.ctr{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.ctr .m{font-family:var(--hf);font-weight:700;font-size:clamp(64px,8.5vw,168px);line-height:.95;font-variant-numeric:tabular-nums;color:#fff;direction:ltr;display:flex;align-items:baseline;gap:.15em}
+.ctr .m small{font-size:.3em;color:var(--aqua);font-weight:600}
+.ctr .sub{font-size:clamp(13px,1vw,18px);color:#cfe0f5;font-variant-numeric:tabular-nums}
+.rail{position:absolute;right:var(--m);left:var(--m);bottom:clamp(84px,10vh,110px);height:4px;background:rgba(255,255,255,.22)}
+.rail i{position:absolute;right:0;top:0;height:100%;width:0;background:var(--coral)}
+.rail b{position:absolute;top:-7px;width:2px;height:18px;background:rgba(255,255,255,.6)}
+.rail em{position:absolute;top:12px;font-style:normal;font-size:11px;color:#cfe0f5;transform:translateX(50%);white-space:nowrap}
+/* ===== gallery ===== */
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,20px);margin-top:clamp(24px,3vw,48px)}
+.gal button{all:unset;cursor:zoom-in;position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:var(--foam)}
+.gal button:first-child{grid-column:span 2;grid-row:span 2}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.gal button:hover img,.gal button:focus-visible img{transform:scale(1.04)}
+.gal button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.gal .lb{position:absolute;right:0;bottom:0;left:0;padding:40px 16px 14px;background:linear-gradient(0deg,rgba(7,28,63,.85),transparent);color:#fff;display:flex;gap:12px;align-items:baseline}
+.gal .lb b{font-family:var(--hf);color:var(--aqua);font-weight:600}
+.gal .lb span{font-family:var(--hf);font-weight:600;font-size:clamp(15px,1.25vw,24px)}
+/* viewer */
+#vw{position:fixed;inset:0;z-index:2147483600;background:#061631;display:none;color:#DCE6F7}
+#vw.open{display:flex}
+#vw figure{margin:0;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:16px}
+#vw figure img{max-width:100%;max-height:calc(100vh - 32px);aspect-ratio:1/1;object-fit:contain;display:block}
+#vw aside{width:440px;flex:none;padding:72px 40px 40px;display:flex;flex-direction:column;gap:16px;overflow:auto;border-right:1px solid #1d3d72}
+#vw aside .k{color:var(--coral);font-family:var(--hf);font-weight:600}
+#vw aside h2{color:#fff;font-size:34px}
+#vw aside .q{border-top:6px solid var(--coral);padding-top:14px;display:flex;flex-direction:column;gap:0}
+#vw aside .q h3{color:#fff;font-size:22px;margin-bottom:6px}
+#vw aside .q p{border-top:1px solid #1d3d72;padding:10px 0;font-size:17px}
+#vw aside .ai{font-size:13px;color:#9FB3D9;margin-top:auto;border-top:1px solid #1d3d72;padding-top:10px}
+#vw .ctl{position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:2}
+#vw .ctl button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.2)}
+#vw .ctl button:hover,#vw .ctl button:focus-visible{background:var(--coral)}
+#vw .cnt{position:absolute;top:24px;right:40px;font-size:14px;color:#9FB3D9;font-variant-numeric:tabular-nums}
+/* storyboard */
+.sb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.4vw,24px);margin-top:clamp(24px,3vw,48px);counter-reset:sb}
+.sb figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.sb img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.sb .n{font-family:var(--hf);color:var(--coral);font-weight:600}
+.sb h3{font-size:clamp(18px,1.3vw,26px)}
+.sb p{font-size:.85em;color:var(--mute)}
+/* roadmap */
+.rm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:clamp(32px,4vw,64px);position:relative}
+.rm .st{border-top:2px solid var(--sea);padding:18px 0 0 24px;position:relative;display:flex;flex-direction:column;gap:6px}
+.rm .st::before{content:"";position:absolute;top:-9px;right:0;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--sea)}
+.rm .st.pick{border-top:6px solid var(--coral)} .rm .st.pick::before{background:var(--coral);border-color:var(--coral);top:-11px}
+/* tldr */
+#tldr{padding-bottom:calc(clamp(72px,9vw,160px) + 120px)}
+.foot{font-size:13px;color:#9FB3D9;border-top:1px solid #2E5BA8;padding-top:12px;margin-top:clamp(40px,5vw,80px)}
+/* ===== 3D model turntable + layout + phases (from the Blender massing model) ===== */
+.tt{position:relative;margin-top:clamp(24px,3vw,48px);overflow:hidden;background:#C9D8E0;aspect-ratio:16/9;cursor:grab;touch-action:pan-y;user-select:none;outline-offset:4px}
+.tt:active{cursor:grabbing}
+.tt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tt-ui{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(11,61,145,.78);border-radius:999px;padding:6px;color:#fff}
+.tt-ui button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:18px}
+.tt-ui button:hover,.tt-ui button:focus-visible{background:rgba(255,255,255,.32)}
+.tt-hint{font-size:14px;padding:0 6px;white-space:nowrap}
+.tt-tag{position:absolute;top:14px;right:14px;font-size:13px;background:rgba(255,255,255,.88);color:var(--sea);padding:4px 12px;border-radius:999px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(20px,2.4vw,40px);margin-top:clamp(24px,3vw,48px);align-items:start}
+.lay-map{position:relative;overflow:hidden;background:#3E9CAE;aspect-ratio:1600/1240}
+.lay-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lay-pin{all:unset;position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--hf);color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;transition:transform .2s}
+.lay-pin.hi,.lay-pin:hover,.lay-pin:focus-visible{transform:translate(-50%,-50%) scale(1.25);z-index:3}
+.lay-tag{position:absolute;font-size:13px;color:var(--sea);background:rgba(255,255,255,.88);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.lay-scale{position:absolute;bottom:4%;left:4%;width:100%;direction:ltr;align-items:flex-start;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#fff;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lay-scale i{display:block;height:6px;width:calc(100% * 200 / 1400);border:2px solid #fff;border-top:0}
+.lay-north{position:absolute;top:4%;left:4%;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--sea);line-height:1.05;font-weight:700;font-size:14px;text-align:center}
+.lay-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lay-list li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;background:var(--white);border-top:1px solid var(--rule);cursor:pointer;transition:background .2s}
+.lay-list li.hi,.lay-list li:hover{background:#FFE9E3}
+.lay-list .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px var(--hf)}
+.lay-list b{display:block;font-family:var(--hf);font-weight:600;color:var(--sea);font-size:.92em}
+.lay-list small{color:var(--mute);font-size:.72em;line-height:1.5;display:block}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.6vw,28px);margin-top:clamp(28px,3.5vw,56px)}
+.ph-card{padding:20px 0 0;border-top:5px solid var(--c);min-width:0}
+.ph-card .yr{font:700 .8em var(--hf);color:var(--c)}
+.ph-card h3{margin:6px 0 10px;font-size:clamp(20px,1.5vw,28px)}
+.ph-card ul{margin:0;padding-inline-start:18px;font-size:.86em;line-height:1.7}
+.ph-card .k{margin-top:12px;font-size:.78em;color:var(--aqua)}
+@media (max-width:1100px){.lay{grid-template-columns:minmax(0,1fr)}.ph{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ph{grid-template-columns:minmax(0,1fr)}.lay-pin{width:24px;height:24px;font-size:12px;border-width:1.5px}.tt-hint{font-size:12px}.tt-ui button{width:34px;height:34px}.lay-tag{font-size:10px;padding:2px 7px}.lay-north{width:32px;height:32px;font-size:11px}.tt-tag{font-size:11px;top:8px;right:8px}}
+/* responsive */
+@media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.sb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+ .g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}
+ .big3{grid-template-columns:minmax(0,1fr)!important}
+ .gal{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gal button:first-child{grid-column:span 2;grid-row:span 1}
+ .sb{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rm{grid-template-columns:minmax(0,1fr);gap:28px}
+ .rm .st{border-top:none;border-right:2px solid var(--sea);padding:0 24px 0 0}
+ .rm .st::before{top:4px;right:-9px}.rm .st.pick{border-top:none;border-right:6px solid var(--coral)}.rm .st.pick::before{right:-11px;top:4px}
+ #hero .veil{background:linear-gradient(0deg,rgba(11,61,145,.92) 0%,rgba(11,61,145,.6) 55%,rgba(11,61,145,.1) 100%)}
+ #hero .txt{top:auto;bottom:90px;transform:none}
+ .hud .top{flex-direction:column;gap:14px}
+ .shade{background:linear-gradient(0deg,rgba(7,28,63,.9) 0%,rgba(7,28,63,.55) 45%,rgba(7,28,63,0) 62%),linear-gradient(180deg,rgba(7,28,63,.6) 0%,rgba(7,28,63,0) 30%)}
+ .mini{width:56vw}
+ .hud .bot{flex-direction:column-reverse;align-items:stretch;gap:26px}
+ .ctr .m{line-height:1.05}
+ .ctr{align-items:flex-start}
+ .cap{min-height:7.5em}
+ .rail em{display:none}
+ #vw{flex-direction:column;overflow:auto}
+ #vw figure{flex:none;padding:68px 0 0;order:-1}
+ #hero .src,#hero .cue{display:none}
+ .hint{display:block!important}
+ #vw figure img{max-height:none;width:100vw;max-width:100vw}
+ #vw aside{width:auto;padding:20px 20px 40px;border-right:none}
+ #vw .cnt{position:static}
+ .pin{font-size:10px;padding:2px 6px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{transition:none;opacity:1;transform:none}#hero img{transition:none}}
+</style>
+</head>
+<body>
+<div id="bar"><i></i></div>
+<div class="badge">مشروع خيالي · صور الـ <span class="ltr">AI</span> للإلهام بس</div>
+
+<!-- 0 hero -->
+<header id="hero">
+ <img src="assets/aerial.jpg" alt="صورة جوية حقيقية للجزيرة في لاجون مدينة الملك عبدالله الاقتصادية">
+ <div class="veil"></div>
+ <div class="txt">
+  <span class="fic">مشروع خيالي للعرض بس، مش مشروع حقيقي</span>
+  <h1>جزيرة سمبوك</h1>
+  <p class="en ltr">Sambuk Island</p>
+  <p class="lead">جزيرة صخرية صغيرة في لاجون على البحر الأحمر، كوبري حوالي <span class="ltr">600</span> م من البر، وفيلات وفندق ومارينا. ديمو <span class="ltr">UE5</span> بيبيّن الماية والأمواج والسواقة على الكوبري.</p>
+ </div>
+ <p class="src">الصورة: <span class="ltr">Microsoft Bing</span> · <span class="ltr">22.39350, 39.12940</span> · <span class="ltr">Vancore Studio</span> · فريق داخلي · ديسمبر 2026</p>
+ <div class="cue">انزل</div>
+</header>
+
+<!-- 1 summary -->
+<section class="wrap" id="summary">
+ <div class="kicker rv"><span class="no">01</span><span class="lbl">الخلاصة</span></div>
+ <h2 class="rv">السعودية، جزيرة في لاجون <span class="ltr">KAEC</span>، وكوبري <span class="ltr">600</span> م</h2>
+ <div class="g g3 big3" style="margin-top:clamp(32px,4vw,72px)">
+  <div class="cell rv"><p class="num">3.60</p><h3>السعودية</h3><p class="mute">أعلى دولة فيها جزيرة طبيعية فاضية تنفع للديمو</p></div>
+  <div class="cell rv"><p class="num">25</p><h3>هكتار</h3><p class="mute">جزيرة صخرية <span class="ltr">760 × 480</span> م، أعلى نقطة حوالي <span class="ltr">10</span> م</p></div>
+  <div class="cell pick rv"><p class="num coral"><span class="ltr">~600</span></p><h3>متر كوبري</h3><p class="mute">من الشط الشرقي، حوالي <span class="ltr">36</span> ثانية سواقة على <span class="ltr">60</span> كم/س</p></div>
+ </div>
+ <p class="lead rv" style="margin-top:clamp(32px,4vw,64px)">بنبيع تجربة بيع <span class="ltr">UE5</span> للمطوّر، والبروكر بيستخدمها. الجزيرة دي بالذات فيها أصعب حاجات تتعمل في الريل تايم، وأحسن حاجة تتعرض: ماية، أمواج، شعاب، ووصول بالعربية.</p>
+</section>
+
+<!-- 2 why saudi -->
+<section class="wrap" id="why" style="background:var(--foam)">
+ <div class="kicker rv"><span class="no">02</span><span class="lbl">ليه السعودية</span></div>
+ <h2 class="rv">7 دول، 7 معايير، نفس أوزان قبرص</h2>
+ <p class="lead rv" style="margin-top:16px">الإمارات ومصر فوق بفرق بسيط، بس الموقع هو اللي حسم: محتاجين جزيرة حقيقية فاضية، والسعودية عندها.</p>
+ <p class="hint small mute" style="display:none;margin-top:16px">اسحب الجدول يمين وشمال علشان تشوف كل المعايير.</p>
+ <div class="scroll-x rv">
+  <table class="sc">
+   <thead><tr><th>الدولة</th><th>البيع على الماكيت<small>25%</small></th><th>الأسعار والبراندد<small>20%</small></th><th>النضج الرقمي<small>15%</small></th><th>المشترين الأجانب<small>15%</small></th><th>المنافسة (5 = أقل زحمة)<small>10%</small></th><th>سهولة الشغل<small>10%</small></th><th>الاستقرار<small>5%</small></th><th>الإجمالي</th></tr></thead>
+   <tbody id="scores"></tbody>
+  </table>
+ </div>
+ <p class="note rv">الدرجات من 1 لـ 5، والإجمالي مرجّح. المرحلة التانية بمصدر لكل رقم (التقرير، قسم المصادر). عمان طلعت <span class="ltr">2.35</span> في المرحلة الأولى فما دخلتش التانية.</p>
+ <div class="g g3" style="margin-top:clamp(40px,5vw,80px)">
+  <div class="cell rv"><p class="num" style="font-size:clamp(44px,5vw,96px)">265k</p><h3>صفقة عقارية 2025</h3><p class="mute">بقيمة <span class="ltr">336.6</span> مليار ريال</p></div>
+  <div class="cell rv"><p class="num" style="font-size:clamp(44px,5vw,96px)"><span class="ltr">266+</span></p><h3>مشروع على الماكيت</h3><p class="mute">مرخّص في برنامج وافي</p></div>
+  <div class="cell pick rv"><p class="num coral" style="font-size:clamp(44px,5vw,96px)">2026</p><h3>قانون تملّك الأجانب</h3><p class="mute">ساري 22 يناير، والمناطق اتحددت 23 يونيو. <span class="ltr">KAEC</span> فيها منطقتين (<span class="ltr">129</span> و <span class="ltr">60.2</span> كم²)</p></div>
+ </div>
+ <div class="g g2" style="margin-top:clamp(40px,5vw,72px)">
+  <div class="cell thin rv"><h3>ليه مش مصر (<span class="ltr">3.75</span>)</h3><p>جزر البحر الأحمر كلها محمية (<span class="ltr">1,991</span> كم²)، والساحل الشمالي ما فيهوش جزر حقيقية.</p></div>
+  <div class="cell thin rv"><h3>ليه مش الإمارات (<span class="ltr">3.75</span>)</h3><p>الساحل الشرقي: جزيرة القرش جنب ميناء خورفكان، والباقي في مسندم تبع عمان.</p></div>
+ </div>
+ <p class="note rv">المصادر: <span class="ltr">Amlak · Wafi · samt.sa</span>. خلّي بالك: <span class="ltr">JLL</span> قالت إن سوق الرياض نزل حوالي <span class="ltr">30%</span> في الربع التالت 2026.</p>
+</section>
+
+<!-- 3 site -->
+<section class="wrap" id="site">
+ <div class="kicker rv"><span class="no">03</span><span class="lbl">الموقع</span></div>
+ <h2 class="rv">جزيرة صخرية في لاجون هادي</h2>
+ <p class="lead rv" style="margin-top:16px">من 626 جزيرة طلعت في مسح آلي لارتفاعات القاع، اخترنا دي: 6 كم جنوب شرق مركز <span class="ltr">KAEC</span>، و 12 كم شمال ثُوَل. منجروف حواليها، والأمواج على الحاجز على بعد 3 كم غرب.</p>
+ <div class="aer rv" style="margin-top:clamp(28px,3vw,48px)">
+  <img src="assets/aerial.jpg" alt="صورة جوية حقيقية: الجزيرة في نص اللاجون، البر الشرقي يمين، والحاجز الغربي شمال">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <path d="M1446 500 C 1250 532, 1083 433, 933 479" fill="none" stroke="#FF6B4A" stroke-width="6" stroke-dasharray="14 10"/>
+   <circle cx="1446" cy="500" r="9" fill="#fff" stroke="#FF6B4A" stroke-width="4"/>
+   <circle cx="933" cy="479" r="9" fill="#fff" stroke="#FF6B4A" stroke-width="4"/>
+   <line x1="80" y1="840" x2="262" y2="840" stroke="#fff" stroke-width="6"/>
+  </svg>
+  <span class="pin c" style="right:50%;top:20%">الجزيرة · 25 هكتار</span>
+  <span class="pin" style="right:20%;top:63%">الكوبري المقترح · <span class="ltr">~600</span> م</span>
+  <span class="pin c" style="right:7%;top:36%">البر الشرقي</span>
+  <span class="pin c" style="right:90%;top:50%">الحاجز الغربي</span>
+  <div class="scalebar" style="left:5%;bottom:3%"><span><span class="ltr">~200</span> م</span></div>
+ </div>
+ <p class="note rv">صورة <span class="ltr">Microsoft Bing</span> حقيقية، الشمال لفوق. خط الكوبري رسم تقريبي مننا، والمقياس تقريبي. حدود <span class="ltr">KAEC</span> واسم الجزيرة وحالة الحماية لسه مش متأكدين منهم.</p>
+
+ <h3 class="rv" style="margin-top:clamp(48px,6vw,96px)">البر، القناة، الجزيرة: قطاع شرق غرب <span class="ltr">5.2</span> كم</h3>
+ <div class="prof rv">
+  <svg viewBox="0 0 1680 340" preserveAspectRatio="none" role="img" aria-label="قطاع ارتفاعات من الشرق للغرب: البر، قناة 580 م، الجزيرة، قناة 380 م، الحاجز، الشعاب">
+   <rect x="0" y="235" width="1680" height="105" fill="#EEF8FB"/>
+   <line x1="0" y1="235" x2="1680" y2="235" stroke="#5FD3E6" stroke-width="2" vector-effect="non-scaling-stroke"/>
+   <rect x="824" y="0" width="161" height="340" fill="#FF6B4A" opacity="0.10"/>
+   <polyline points="1680,175 1674,162 1667,149 1661,143 1654,135 1648,137 1641,150 1635,170 1629,195 1622,221 1616,236 1609,241 1603,238 1596,229 1590,219 1583,216 1577,220 1571,228 1564,236 1558,239 1551,238 1545,229 1538,215 1532,205 1526,203 1519,210 1513,218 1506,226 1500,236 1493,239 1487,234 1480,224 1474,212 1468,204 1461,201 1455,198 1448,200 1442,204 1435,208 1429,205 1423,198 1416,187 1410,176 1403,165 1397,155 1390,151 1384,153 1377,167 1371,186 1365,201 1358,216 1352,232 1345,250 1339,261 1332,259 1326,252 1320,252 1313,254 1307,251 1300,242 1294,238 1287,241 1281,248 1274,252 1268,249 1262,250 1255,254 1249,258 1242,258 1236,256 1229,252 1223,248 1217,244 1210,237 1204,229 1197,222 1191,219 1184,219 1178,222 1171,225 1165,228 1159,229 1152,233 1146,235 1139,236 1133,237 1126,237 1120,237 1114,237 1107,236 1101,235 1094,234 1088,233 1081,233 1075,232 1069,233 1062,234 1056,237 1049,240 1043,244 1036,248 1030,252 1023,254 1017,255 1011,253 1004,248 998,240 991,230 985,217 978,203 972,187 966,172 959,159 953,146 946,134 940,125 933,114 927,102 920,92 914,81 908,75 901,73 895,73 888,77 882,84 875,102 869,122 863,142 856,159 850,176 843,193 837,211 830,219 824,225 817,229 811,232 805,234 798,235 792,236 785,236 779,236 772,235 766,235 760,235 753,235 747,235 740,235 734,234 727,232 721,239 714,255 708,266 702,269 695,270 689,274 682,276 676,264 669,241 663,224 657,222 650,229 644,233 637,226 631,211 624,195 618,187 611,183 605,179 599,177 592,192 586,218 579,244 573,256 566,256 560,247 554,233 547,219 541,208 534,201 528,194 521,185 515,174 509,163 502,154 496,147 489,144 483,149 476,157 470,164 463,170 457,170 451,170 444,170 438,162 431,152 425,146 418,145 412,147 406,151 399,154 393,161 386,172 380,178 373,180 367,178 360,171 354,164 348,157 341,150 335,147 328,146 322,150 315,153 309,154 303,151 296,147 290,149 283,155 277,160 270,166 264,165 257,164 251,171 245,182 238,193 232,208 225,223 219,242 212,262 206,274 200,278 193,281 187,279 180,278 174,276 167,275 161,275 154,275 148,271 142,263 135,255 129,245 122,238 116,230 109,222 103,219 97,222 90,227 84,233 77,234 71,230 64,226 58,219 51,204 45,185 39,169 32,163 26,163 19,161 13,157 6,157 0,163" fill="none" stroke="#0B3D91" stroke-width="3" vector-effect="non-scaling-stroke"/>
+   <path d="M1016 222 L1300 222" stroke="#FF6B4A" stroke-width="4" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="lab"><span>البر (شرق)</span><span class="mute">قناة <span class="ltr">~580</span> م · الكوبري هنا</span><span class="coral" style="font-weight:700">الجزيرة</span><span class="mute">قناة <span class="ltr">~380</span> م</span><span>الحاجز والشعاب (غرب)</span></div>
+ </div>
+ <p class="note rv">بيانات <span class="ltr">AWS Terrarium z13</span>، من <span class="ltr">39.140</span> لـ <span class="ltr">39.118</span> شرق على خط عرض <span class="ltr">22.3935</span>. الارتفاع مكبّر: الأرض واطية (أقل من 10 م)، والقاع في اللاجون مش واضح في الداتا (بين 1 و 4 م تحت سطح البحر).</p>
+</section>
+
+<!-- 4 heritage -->
+<section class="wrap" id="heritage" style="background:var(--foam)">
+ <div class="kicker rv"><span class="no">04</span><span class="lbl">التراث حوالين الموقع</span></div>
+ <h2 class="rv">حجر مرجاني، خشب، ومراكب</h2>
+ <div class="g g5 her" style="margin-top:clamp(28px,3.5vw,64px)">
+  <div class="cell rv"><h3>جدة التاريخية</h3><p>تراث عالمي يونسكو 2014: بيوت الحجر المرجاني والرواشين، وبيت نصيف.</p></div>
+  <div class="cell rv"><h3>الروشن</h3><p>شبابيك خشب بارزة بتعمل ضل وهوا وخصوصية.</p></div>
+  <div class="cell rv"><h3>الجحفة، رابغ</h3><p>ميقات الحج القديم شمال الموقع.</p></div>
+  <div class="cell rv"><h3>ثُوَل</h3><p>قرية صيادين على بعد 12 كم، سوق سمك وقوارب.</p></div>
+  <div class="cell pick rv"><h3>السمبوك</h3><p>مركب الشراع الخشبي بتاع البحر الأحمر: منه اسم المشروع.</p></div>
+ </div>
+ <h3 class="rv" style="margin-top:clamp(48px,6vw,96px)">أربع حاجات ناخدها للتصميم</h3>
+ <div class="g g4" style="margin-top:clamp(20px,2.4vw,40px)">
+  <div class="cell pick rv"><p class="num" style="font-size:clamp(36px,3.4vw,64px)">1</p><h3>الكوبري</h3><p>منحنى زي مقدمة السمبوك، سطح واطي على الماية.</p></div>
+  <div class="cell rv"><p class="num" style="font-size:clamp(36px,3.4vw,64px)">2</p><h3>الفيلات</h3><p>رواشين خشب على الواجهات للضل والخصوصية.</p></div>
+  <div class="cell rv"><p class="num" style="font-size:clamp(36px,3.4vw,64px)">3</p><h3>الفندق</h3><p>قاعدة حجر مرجاني فاتح وملاقف هوا.</p></div>
+  <div class="cell rv"><p class="num" style="font-size:clamp(36px,3.4vw,64px)">4</p><h3>المارينا</h3><p>سوق سمك صغير زي ثُوَل، والمراكب الخشب جنب اليخوت.</p></div>
+ </div>
+ <p class="note rv">المصدر: <span class="ltr">UNESCO 1361</span>. من مايو 2024 بقى فيه فنادق تراثية جوه جدة التاريخية.</p>
+</section>
+
+<!-- 5 nature -->
+<section class="wrap" id="nature">
+ <div class="kicker rv"><span class="no">05</span><span class="lbl">الطبيعة البحرية</span></div>
+ <h2 class="rv">الطبيعة ميزة في التصميم، مش بس مخاطرة</h2>
+ <div class="g g4 nat" style="margin-top:clamp(28px,3.5vw,56px)">
+  <div class="cell pick rv"><p class="num">52M</p><h3>منجروف اتزرع</h3><p class="mute">الهدف 100 مليون شجرة سنة 2030 (القرم)</p></div>
+  <div class="cell rv"><p class="num w"><span class="ltr">28,000 m²</span></p><h3>مشتل شعاب <span class="ltr">KAUST</span></h3><p class="mute">لحد 400 ألف شعبة في السنة، من مايو 2026</p></div>
+  <div class="cell rv"><p class="num">2</p><h3>نوعين سلاحف</h3><p class="mute">الخضرا وصقرية المنقار بتعشش في الجزر</p></div>
+  <div class="cell rv"><p class="num">84</p><h3>قرش حوت اتتبع</h3><p class="mute">في شِب حبيل، الليث، أبريل ومايو</p></div>
+ </div>
+ <p class="lead rv" style="margin-top:clamp(32px,4vw,56px)">ممشى خشب جوه المنجروف، ومسار غطس على الشعاب، ومركز صغير للسلاحف عند المارينا. وإضاءة الكوبري بالليل واطية علشان السلاحف.</p>
+ <p class="note rv">المصادر: <span class="ltr">SPA · KAUST · PeerJ 13408</span>. <span class="ltr">FAO</span>: أكتر من <span class="ltr">70%</span> من منجروف البحر الأحمر متدهور، فالترميم جزء من القصة.</p>
+</section>
+
+<!-- 6 signature: the drive across the bridge -->
+<section id="drive" aria-label="السواقة على الكوبري: انزل بالسكرول علشان تعدي الكوبري من البر للجزيرة">
+ <div class="stage">
+  <div class="layer" data-l="aer"><div id="world">
+   <img src="assets/aerial.jpg" alt="">
+   <svg viewBox="0 0 1600 900" aria-hidden="true">
+    <path id="wpath" d="M1446 500 C 1250 532, 1083 433, 933 479" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="9"/>
+    <path id="wdone" d="M1446 500 C 1250 532, 1083 433, 933 479" fill="none" stroke="#FF6B4A" stroke-width="5"/>
+    <circle id="wcar" r="8" fill="#FF6B4A" stroke="#fff" stroke-width="3"/>
+   </svg>
+  </div></div>
+  <div class="layer" data-l="C2"><img class="full" src="assets/C2.jpg" alt="صورة AI: السواقة على الكوبري"></div>
+  <div class="layer" data-l="C4"><img class="full" src="assets/C4.jpg" alt="صورة AI: الفندق على الصخرة"></div>
+  <div class="layer" data-l="C1"><img class="full" src="assets/C1.jpg" alt="صورة AI: الجزيرة من فوق"></div>
+  <div class="shade"></div>
+  <div class="hud">
+   <div class="top">
+    <div class="ttl"><span class="k">06 · التوقيع بتاع الصفحة دي</span><h2>السواقة على الكوبري</h2></div>
+    <div class="mini" aria-hidden="true">
+     <svg viewBox="760 330 800 340" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/aerial.jpg" x="0" y="0" width="1600" height="900"/>
+      <path id="mpath" d="M1446 500 C 1250 532, 1083 433, 933 479" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7"/>
+      <path id="mdone" d="M1446 500 C 1250 532, 1083 433, 933 479" fill="none" stroke="#FF6B4A" stroke-width="7"/>
+      <circle id="mcar" r="13" fill="#FF6B4A" stroke="#fff" stroke-width="4"/>
+     </svg>
+     <span class="mc">الخريطة حقيقية من <span class="ltr">Bing</span> · الكوبري مقترح</span>
+    </div>
+   </div>
+   <div class="bot">
+    <div class="cap" id="cap"><span class="src"></span><h3></h3><p></p></div>
+    <div class="ctr"><div class="m"><small>م</small><span id="mval">0</span></div><div class="sub" id="msub"></div></div>
+   </div>
+   <div class="rail" aria-hidden="true"><i id="rfill"></i>
+    <b style="right:0"></b><em style="right:0">البر</em>
+    <b style="right:50%"></b><em style="right:50%"><span class="ltr">300</span> م</em>
+    <b style="right:100%"></b><em style="right:100%">الجزيرة</em>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 concepts -->
+<section class="wrap" id="concepts">
+ <div class="kicker rv"><span class="no">07</span><span class="lbl">صور الكونسبت</span></div>
+ <h2 class="rv">6 صور كونسبت. دوس على أي صورة تكبر للشاشة كلها</h2>
+ <p class="lead rv" style="margin-top:12px">كل صورة معاها أسئلة للفريق: نحتفظ، نغيّر، ولا نشيل. الأسهم بتنقّل، و <span class="ltr">Esc</span> بيقفل.</p>
+ <div class="gal rv" id="gal"></div>
+ <p class="note rv">صور <span class="ltr">AI</span> للإلهام بس، مش تصميم نهائي (<span class="ltr">Magnific GPT 2.5 Flare</span>، مربعة <span class="ltr">4K</span>). مشروع خيالي.</p>
+</section>
+
+<!-- 7b 3D massing model: Blender diorama on the real aerial, drag to rotate -->
+<section class="wrap" id="model3d">
+ <div class="kicker rv"><span class="no">08</span><span class="lbl">ماكيت ٣D</span></div>
+ <h2 class="rv">المشروع كله في ماكيت واحد</h2>
+ <p class="lead rv" style="margin-top:12px">ماكيت كتل اتعمل في <span class="ltr">Blender</span> فوق صورة <span class="ltr">Bing</span> الحقيقية للجزيرة. الأرض واطية (أقل من 10 م)، فالارتفاعات مكبّرة <span class="ltr">×4</span> علشان تبان. اسحب يمين وشمال علشان تلفّه، أو سيبه يلف لوحده.</p>
+ <div class="tt rv" id="tt" tabindex="0" role="img" aria-label="ماكيت ثلاثي الأبعاد للجزيرة والكوبري، اسحب علشان تلف">
+  <img src="assets/model/turn/t00.jpg" alt="" draggable="false">
+  <span class="tt-tag">ماكيت كتل · مشروع خيالي</span>
+  <div class="tt-ui"><button type="button" data-d="1" aria-label="لف يمين">→</button><span class="tt-hint">⟲ اسحب علشان تلف</span><button type="button" data-d="-1" aria-label="لف شمال">←</button></div>
+ </div>
+ <p class="note rv">ماكيت كتل للتوضيح بس، مش تصميم معماري. شكل الجزيرة والمنجروف من الصورة الحقيقية، والمباني تخيلية · مشروع خيالي</p>
+</section>
+
+<!-- 7c site layout: top view of the same model, amenities pinned, colour = phase -->
+<section class="wrap" id="layout" style="background:var(--foam)">
+ <div class="kicker rv"><span class="no">09</span><span class="lbl">المخطط العام</span></div>
+ <h2 class="rv">كل حاجة فين على الجزيرة</h2>
+ <p class="lead rv" style="margin-top:12px">منظر من فوق لنفس الماكيت، الشمال لفوق. الأرقام هي الخدمات، واللون بيقول أنهي مرحلة.</p>
+ <div class="lay rv">
+  <div class="lay-map" id="layMap">
+   <img src="assets/model/plan.jpg" alt="مخطط عام من فوق: الجزيرة، الكوبري، والبر الشرقي" loading="lazy">
+   <span class="lay-tag" style="top:3%;right:3%">البر الشرقي · <span class="ltr">KAEC</span></span>
+   <span class="lay-tag" style="bottom:3%;right:40%">اللاجون</span>
+   <div class="lay-scale"><i></i><span dir="rtl"><span class="ltr">200</span> م</span></div>
+   <div class="lay-north" title="الشمال">↑<br>ش</div>
+  </div>
+  <ol class="lay-list" id="layList"></ol>
+ </div>
+ <p class="note rv">المواقع على ماكيت الكتل وتقريبية. عدد الفيلات وطول الكوبري من الماكيت نفسه · مشروع خيالي</p>
+</section>
+
+<!-- 7d project phases -->
+<section class="wrap sea" id="phases">
+ <div class="kicker rv"><span class="no">10</span><span class="lbl">مراحل المشروع</span></div>
+ <h2 class="rv">أربع مراحل، من التصاريح لآخر فيلا</h2>
+ <p class="lead rv" style="margin-top:12px">كل مرحلة بتفتح حاجة تتباع وتتعاش لوحدها، والتجربة الأساسية (الكوبري والفندق) بتيجي الأول.</p>
+ <div class="ph rv" id="phList"></div>
+ <p class="foot">مراحل وتواريخ تخيلية للتوضيح بس · مشروع خيالي</p>
+</section>
+
+<!-- 8 storyboard -->
+<section class="wrap" id="storyboard" style="background:var(--foam)">
+ <div class="kicker rv"><span class="no">11</span><span class="lbl">الستوريبورد</span></div>
+ <h2 class="rv">6 مشاهد للديمو، والمشهد 3 هو القلب</h2>
+ <div class="sb" id="sb"></div>
+ <p class="note rv">المشهد 3: الكاميرا جوه العربية والماية تحت الكوبري على الجانبين. الصور <span class="ltr">AI</span> للإلهام بس.</p>
+</section>
+
+<!-- 9 roadmap -->
+<section class="wrap" id="roadmap">
+ <div class="kicker rv"><span class="no">12</span><span class="lbl">خطة الشغل</span></div>
+ <h2 class="rv">12 أسبوع من الأرض للعرض</h2>
+ <div class="rm">
+  <div class="st rv"><p class="tag">أسبوع <span class="ltr">1–2</span></p><h3>الأرض والماية</h3><p>ارتفاعات، صور، حدود اللاجون والشعاب</p></div>
+  <div class="st rv"><p class="tag">أسبوع <span class="ltr">3–5</span></p><h3>الجزيرة والكوبري</h3><p>ماسينج الفيلات والفندق والمارينا</p></div>
+  <div class="st rv"><p class="tag">أسبوع <span class="ltr">6–8</span></p><h3>الماية والأمواج</h3><p>لاجون هادي، أمواج على الحاجز، منجروف</p></div>
+  <div class="st pick rv"><p class="tag">أسبوع <span class="ltr">9–10</span></p><h3>رحلة الكوبري</h3><p>الكاميرا والعربية في <span class="ltr">Sequencer</span></p></div>
+  <div class="st rv"><p class="tag">أسبوع <span class="ltr">11–12</span></p><h3>التلميع والعرض</h3><p>إضاءة، <span class="ltr">UI</span> البيع، نسخة للبروكر</p></div>
+ </div>
+ <p class="note rv">خطة مقترحة، والأسابيع تقديرية للفريق الداخلي. المخاطر المفتوحة: حدود <span class="ltr">KAEC</span>، حماية المنجروف، عمق اللاجون، والسوق.</p>
+</section>
+
+<!-- 10 tldr -->
+<section class="wrap sea" id="tldr">
+ <div class="kicker rv"><span class="no">13</span><span class="lbl">باختصار</span></div>
+ <h2 class="rv"><span class="ltr">TL;DR</span></h2>
+ <div class="g g2" style="margin-top:clamp(28px,3.5vw,56px)">
+  <div class="cell rv"><h3>الدولة</h3><p>السعودية <span class="ltr">3.60</span>: أعلى دولة فيها جزيرة فاضية مناسبة.</p></div>
+  <div class="cell rv"><h3>الموقع</h3><p>جزيرة 25 هكتار في لاجون <span class="ltr">KAEC</span>، <span class="ltr">22.39350, 39.12940</span>.</p></div>
+  <div class="cell rv"><h3>المشروع</h3><p>جزيرة سمبوك (خيالي): كوبري <span class="ltr">600</span> م، فيلات، فندق، مارينا.</p></div>
+  <div class="cell pick rv"><h3>الخطوة الجاية</h3><p>الفريق يقرر في أسئلة الكونسبت، ونبدأ الديمو 12 أسبوع.</p></div>
+ </div>
+ <p class="foot">مشروع خيالي للعرض الداخلي · الموقع حقيقي · صور الـ <span class="ltr">AI</span> للإلهام بس · <span class="ltr">Vancore Studio</span></p>
+</section>
+
+<!-- viewer -->
+<div id="vw" role="dialog" aria-modal="true" aria-label="عارض صور الكونسبت">
+ <div class="ctl"><button id="vx" aria-label="اقفل (Esc)">✕</button><button id="vn" aria-label="الصورة اللي بعدها">←</button><button id="vp" aria-label="الصورة اللي قبلها">→</button></div>
+ <aside><span class="cnt" id="vc"></span><span class="k" id="vk"></span><h2 id="vt"></h2><p id="vd"></p><p class="mute" id="vs"></p><div class="q"><h3>قرارات للفريق</h3><div id="vq"></div></div><p class="ai">صورة <span class="ltr">AI</span> للإلهام بس، مش تصميم نهائي · مشروع خيالي</p></aside>
+ <figure><img id="vi" alt=""></figure>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+const CON=[
+ ["الجزيرة من فوق","الفندق على القمة، الفيلات نازلة للماية، والكوبري جاي من البر وورا الشعاب والأمواج.","طبيعة: حلقة المنجروف والشعاب البرّانية بتاعة الموقع الحقيقي.",["الفندق على القمة ولا على طرف الجزيرة؟","كام فيلا تستحملها 25 هكتار من غير ما تبان زحمة؟","نسيب حلقة المنجروف كاملة ولا نفتح فيها للمارينا؟"]],
+ ["السواقة على الكوبري","منظور العربية فوق ماية فيروزي، والكوبري بيلف ناحية الفندق.","تراث: منحنى مقدمة مركب السمبوك، ودرابزين شبك خشب زي الروشن.",["السطح يبقى واطي على الماية ولا أعلى علشان المراكب تعدي؟","درابزين خشب، خرسانة، ولا زجاج؟","منحنى واحد طويل ولا منحنيين؟"]],
+ ["فيلات على حافة الماية","دور واحد حجر مرجاني أبيض، رواشين تيك، وسلالم داخلة في اللاجون.","تراث: رواشين جدة التاريخية. طبيعة: المنجروف على الجانبين.",["دور واحد ولا اتنين؟","الروشن على كل الواجهات ولا على الواجهة البحرية بس؟","سلالم في الماية ولا ديك خشب؟"]],
+ ["الفندق على الصخرة","كتل حجر مرجاني متدرجة، رواشين بارزة وملاقف هوا، وكورت في الضل.","تراث: بيوت جدة البرجية زي بيت نصيف، والملاقف.",["كام دور يناسب جزيرة أعلاها 10 م؟","الملاقف شغالة فعلًا ولا عنصر شكل بس؟","الحجر أبيض صافي ولا بيج مرجاني؟"]],
+ ["المارينا","مراسي خشب في ضهر الجزيرة، مراكب سمبوك جنب اليخوت، ونادي واطي.","تراث: مراكب السمبوك وسوق سمك ثُوَل.",["حجم المارينا: كام مرسى؟","مراكب خشب حقيقية في الديمو ولا يخوت بس؟","النادي على الماية ولا على البر؟"]],
+ ["الكوبري بالليل","إضاءة دافية واطية على السطح بتنعكس في الماية، والفندق منور.","طبيعة: إضاءة واطية علشان السلاحف اللي بتعشش في الجزر.",["الإضاءة في الدرابزين ولا في الأرضية؟","لون الإضاءة دافي قد إيه؟","نعمل مشهد الليل في الديمو ولا الغروب كفاية؟"]]];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// scores (second, sourced pass)
+const W=[.25,.20,.15,.15,.10,.10,.05];
+const SC=[["الإمارات",[4,5,4,4,1,3,3]],["مصر",[5,4,3,3,2,5,2]],["السعودية",[3,5,4,4,2,3,3]],["اليونان",[3,5,3,3,3,4,4]],["تركيا",[2,3,3,3,3,3,2]],["الجبل الأسود",[2,3,2,3,4,2,3]],["كرواتيا",[2,3,2,2,3,2,2]]];
+document.getElementById('scores').innerHTML=SC.map(([n,s])=>{const t=s.reduce((a,v,i)=>a+v*W[i],0);const win=n==="السعودية";
+ return `<tr class="${win?'win':''}"><td>${n}${win?' ← الاختيار':''}</td>${s.map(v=>`<td><span class="d s${v}">${v}</span></td>`).join('')}<td class="t">${t.toFixed(2)}<b style="width:${(t/5*100).toFixed(0)}%"></b></td></tr>`}).join('');
+// gallery
+const gal=document.getElementById('gal');
+gal.innerHTML=CON.map((c,i)=>`<button data-i="${i}" aria-label="كبّر الصورة C${i+1}: ${esc(c[0])}"><img src="assets/C${i+1}.jpg" alt="صورة كونسبت C${i+1}: ${esc(c[0])}" loading="lazy"><span class="lb"><b class="ltr">C${i+1}</b><span>${c[0]}</span></span></button>`).join('');
+// storyboard
+const SB=[["من فوق","الجزيرة في اللاجون، والشعاب والأمواج ورا","C1","50% 50%"],["البوابة","على البر، أول ما الكوبري يبان","C1","88% 92%"],["على الكوبري","العربية فوق الماية، 36 ثانية","C2","50% 50%"],["الوصول","لوبي الفندق على الصخرة","C4","30% 40%"],["الفيلات","سلالم في الماية على طول","C3","60% 50%"],["بالليل","الكوبري منور والماية بتعكس","C6","40% 50%"]];
+document.getElementById('sb').innerHTML=SB.map((s,i)=>`<figure class="rv"><img src="assets/${s[2]}.jpg" alt="مشهد ${i+1} من صورة الكونسبت ${s[2]}" loading="lazy" style="object-position:${s[3]}"><span class="n">مشهد ${i+1}</span><h3>${s[0]}</h3><p>${s[1]}</p></figure>`).join('');
+
+// viewer
+const vw=document.getElementById('vw');let cur=0,lastFocus=null;
+function show(i){cur=(i+6)%6;const c=CON[cur];const im=document.getElementById('vi');im.src=`assets/C${cur+1}.jpg`;im.alt=`صورة كونسبت C${cur+1}: ${c[0]}`;
+ document.getElementById('vk').innerHTML=`<span class="ltr">C${cur+1}</span> · صورة كونسبت`;document.getElementById('vc').innerHTML=`<span class="ltr">${cur+1} / 6</span>`;
+ document.getElementById('vt').textContent=c[0];document.getElementById('vd').textContent=c[1];document.getElementById('vs').textContent=c[2];
+ document.getElementById('vq').innerHTML=c[3].map(q=>`<p>${esc(q)}</p>`).join('');}
+function openV(i){lastFocus=document.activeElement;show(i);vw.classList.add('open');document.body.style.overflow='hidden';document.getElementById('vx').focus();}
+function closeV(){vw.classList.remove('open');document.body.style.overflow='';lastFocus&&lastFocus.focus();}
+gal.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openV(+b.dataset.i);});
+document.getElementById('vx').onclick=closeV;document.getElementById('vn').onclick=()=>show(cur+1);document.getElementById('vp').onclick=()=>show(cur-1);
+vw.addEventListener('click',e=>{if(e.target===vw||e.target.tagName==='FIGURE')closeV();});
+addEventListener('keydown',e=>{if(!vw.classList.contains('open'))return;
+ if(e.key==='Escape'){closeV();e.preventDefault();}
+ else if(e.key==='ArrowLeft'){show(cur+1);e.preventDefault();}   // RTL: left = next
+ else if(e.key==='ArrowRight'){show(cur-1);e.preventDefault();}
+ else if(e.key==='Tab'){const f=[...vw.querySelectorAll('button')];const k=f.indexOf(document.activeElement);if(e.shiftKey&&k<=0){f[f.length-1].focus();e.preventDefault();}else if(!e.shiftKey&&k===f.length-1){f[0].focus();e.preventDefault();}}
+},true);
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const hero=document.getElementById('hero');requestAnimationFrame(()=>hero.classList.add('on'));
+
+// ===== the drive across the bridge =====
+const drive=document.getElementById('drive'),world=document.getElementById('world');
+const L={};document.querySelectorAll('#drive .layer').forEach(el=>L[el.dataset.l]=el);
+const wpath=document.getElementById('wpath'),wdone=document.getElementById('wdone'),wcar=document.getElementById('wcar');
+const mdone=document.getElementById('mdone'),mcar=document.getElementById('mcar');
+const LEN=wpath.getTotalLength();[wdone,mdone].forEach(p=>{p.style.strokeDasharray=LEN;});
+const BRIDGE=600, SPEED=60/3.6; // m, m/s
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const rng=(p,a,b)=>cl((p-a)/(b-a));
+// fade window: in over [a,a+f], out over [b-f,b]
+const win=(p,a,b,f=.04)=>a<=0&&p<b-f?1:Math.min(rng(p,a,a+f),b>=1?1:1-rng(p,b-f,b));
+const PH=[ // scene, from, to, caption
+ {a:0,b:.18,l:'aer',src:'صورة جوية حقيقية · Bing',ai:0,h:'البوابة على البر الشرقي',t:'هنا بيبدأ الكوبري. المنجروف على الشط، والجزيرة قدامك في نص اللاجون.'},
+ {a:.14,b:.48,l:'C2',src:'صورة AI للإلهام بس · C2',ai:1,h:'على الكوبري',t:'سطح واطي فوق ماية فيروزي، ودرابزين شبك خشب زي الروشن. المنحنى زي مقدمة السمبوك.'},
+ {a:.44,b:.76,l:'aer',src:'صورة جوية حقيقية · Bing',ai:0,h:'نص القناة',t:'اللاجون الهادي تحتك على الجانبين، والأمواج بعيد على الحاجز الغربي.'},
+ {a:.72,b:.9,l:'C4',src:'صورة AI للإلهام بس · C4',ai:1,h:'الوصول',t:'لوبي الفندق على الصخرة: حجر مرجاني، رواشين، وملاقف هوا.'},
+ {a:.86,b:1,l:'C1',src:'صورة AI للإلهام بس · C1',ai:1,h:'وصلت الجزيرة',t:'600 م في حوالي 36 ثانية على 60 كم/س. ده المشهد اللي البروكر بيعرضه.'}];
+const cap=document.getElementById('cap'),capS=cap.querySelector('.src'),capH=cap.querySelector('h3'),capP=cap.querySelector('p');
+const mval=document.getElementById('mval'),msub=document.getElementById('msub'),rfill=document.getElementById('rfill');
+let capIdx=-1;
+function place(fx,fy,z){const vw_=drive.clientWidth,vh=innerHeight;const s=Math.max(vw_/1600,vh/900)*z;
+ let tx=vw_/2-fx*s,ty=vh/2-fy*s; tx=Math.min(0,Math.max(vw_-1600*s,tx)); ty=Math.min(0,Math.max(vh-900*s,ty));
+ world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+function frame(){
+ const r=drive.getBoundingClientRect(),tot=drive.offsetHeight-innerHeight;
+ const p=cl(-r.top/tot);
+ const u=rng(p,.08,.86),m=(.55*u+.45*ease(u))*BRIDGE; const f=m/BRIDGE;
+ const pt=wpath.getPointAtLength(f*LEN);
+ [wcar,mcar].forEach(c=>{c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);});
+ [wdone,mdone].forEach(d=>d.style.strokeDashoffset=LEN*(1-f));
+ // layers
+ const oA=Math.max(win(p,0,.18),win(p,.44,.76)), o2=win(p,.14,.48), o4=win(p,.72,.9), o1=win(p,.86,1.01);
+ L.aer.style.opacity=oA;L.C2.style.opacity=o2;L.C4.style.opacity=o4;L.C1.style.opacity=o1;
+ if(p<.3){const t=rng(p,0,.18);place(lerp(1500,1440,t),lerp(500,500,t),lerp(3.2,2.6,t));}
+ else{const t=rng(p,.44,.76);place(lerp(pt.x,1000,t*.5),lerp(pt.y,470,t*.5),lerp(2.6,1.25,ease(t)));}
+ L.C2.firstElementChild.style.transform=`scale(${lerp(1.02,1.7,rng(p,.14,.48))})`;L.C2.firstElementChild.style.transformOrigin='58% 40%';
+ L.C4.firstElementChild.style.transform=`scale(${lerp(1.25,1.02,rng(p,.72,.9))}) translateY(${lerp(3,0,rng(p,.72,.9))}%)`;
+ L.C1.firstElementChild.style.transform=`scale(${lerp(1.9,1.0,ease(rng(p,.86,1)))})`;L.C1.firstElementChild.style.transformOrigin='66% 62%';
+ // caption = phase with highest weight
+ const ws=[win(p,0,.18),o2,win(p,.44,.76),o4,o1];let k=ws.indexOf(Math.max(...ws));
+ if(k!==capIdx){capIdx=k;const P=PH[k];capS.textContent=P.src;capH.textContent=P.h;capP.textContent=P.t;cap.classList.toggle('ai',!!P.ai);}
+ mval.textContent=Math.round(m);
+ const sec=m/SPEED;msub.innerHTML=m>=BRIDGE-.5?'وصلت · <span class="ltr">36</span> ثانية على <span class="ltr">60</span> كم/س':`من <span class="ltr">600</span> م · <span class="ltr">${sec.toFixed(1)}</span> ث من <span class="ltr">36</span> ث · <span class="ltr">60</span> كم/س`;
+ rfill.style.width=(f*100)+'%';
+ document.querySelector('#bar i').style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%';
+}
+let q=false;const req=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;frame();});}};
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);frame();
+// test hook: #y=<px> or #drive=<0..1> scrolls there on load (used by the headless render check)
+(function(){const h=location.hash;let mm;
+ if((mm=h.match(/^#y=(\d+)/))){document.documentElement.style.scrollBehavior='auto';scrollTo(0,+mm[1]);}
+ else if((mm=h.match(/^#drive=([\d.]+)/))){document.documentElement.style.scrollBehavior='auto';scrollTo(0,drive.offsetTop+(drive.offsetHeight-innerHeight)*+mm[1]);}
+ else if(h==='#viewer'){openV(0);}
+ if(h)setTimeout(()=>{document.querySelectorAll('.rv').forEach(e=>{const b=e.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)e.classList.add('in');});frame();},50);
+})();
+</script>
+<script>
+/* ===== 3D turntable + layout plan + phases (counts from the Blender model's plan_pins.json) ===== */
+(()=>{
+const RMm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tt=document.getElementById('tt');
+if(tt){
+ const img=tt.querySelector('img'),F=36,src=i=>`assets/model/turn/t${String(i).padStart(2,'0')}.jpg`;
+ let f=0,auto=!RMm,drag=null,loaded=false,inView=false;
+ const show=i=>{f=((i%F)+F)%F;img.src=src(f);tt.dataset.f=f;};
+ const preload=()=>{if(loaded)return;loaded=true;for(let i=0;i<F;i++){const im=new Image();im.src=src(i);}};
+ new IntersectionObserver(es=>es.forEach(e=>{inView=e.isIntersecting;if(inView)preload();}),{rootMargin:'600px 0px'}).observe(tt);
+ setInterval(()=>{if(auto&&inView&&!drag&&!document.hidden)show(f+1);},150);
+ tt.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;auto=false;drag={x:e.clientX,f0:f};tt.setPointerCapture(e.pointerId);});
+ tt.addEventListener('pointermove',e=>{if(!drag)return;show(drag.f0+Math.round((e.clientX-drag.x)/Math.max(8,tt.clientWidth/60)));});
+ const end=()=>{drag=null;};tt.addEventListener('pointerup',end);tt.addEventListener('pointercancel',end);
+ tt.querySelectorAll('button').forEach(b=>b.onclick=()=>{auto=false;show(f+3*+b.dataset.d);});
+ tt.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto=false;show(f-1);e.preventDefault();}else if(e.key==='ArrowRight'){auto=false;show(f+1);e.preventDefault();}});
+}
+const PH=[
+ {c:'#8A97AD',yr:'2027',t:'التصاريح والدراسات',items:['حدود <span class="ltr">KAEC</span> وحماية المنجروف','عمق اللاجون والتيارات','مية وكهربا من البر']},
+ {c:'#FF6B4A',yr:'2028 – 2029',t:'الكوبري والفندق',items:['بوابة الوصول والباركينج على البر','الكوبري المنحني (<span class="ltr">{span}</span> م)','الفندق على القمة']},
+ {c:'#1FA3B8',yr:'2029 – 2030',t:'الشط الشرقي والمنجروف',items:['<span class="ltr">{e}</span> فيلا على الشط الشرقي','ممشى المنجروف']},
+ {c:'#D99A2B',yr:'2030 – 2031',t:'الشط الغربي والمارينا',items:['<span class="ltr">{w}</span> فيلا على الشط الغربي','المارينا والنادي','البيتش كلوب في الطرف الجنوبي']}];
+const WILD='#3E8E5A';
+const AM=[
+ {k:'arrival',ph:1,t:'بوابة الوصول',d:'على البر الشرقي: باركينج واستقبال، وأول منظر للجزيرة'},
+ {k:'bridge',ph:1,t:'الكوبري المنحني',d:'<span class="ltr">{span}</span> م بمنحنى مقدمة السمبوك، سطح واطي فوق الماية'},
+ {k:'hotel',ph:1,t:'الفندق على القمة',d:'على أعلى حتة في الجزيرة، حجر مرجاني وملاقف هوا'},
+ {k:'villas_east',ph:2,t:'فيلات الشط الشرقي',d:'<span class="ltr">{e}</span> فيلا دور واحد، ديك خشب على الماية'},
+ {k:'boardwalk',ph:2,t:'ممشى المنجروف',d:'ممشى خشب مرفوع جوه حلقة المنجروف، من غير ما نقطع شجر'},
+ {k:'villas_west',ph:3,t:'فيلات الشط الغربي',d:'<span class="ltr">{w}</span> فيلا ناحية الغروب والحاجز'},
+ {k:'marina',ph:3,t:'المارينا',d:'في ضهر الجزيرة: مراسي خشب، سمبوك جنب اليخوت، ونادي'},
+ {k:'beach',ph:3,t:'البيتش كلوب',d:'في الطرف الجنوبي على الرملة'},
+ {k:'turtle',ph:null,t:'شط السلاحف',d:'الطرف الشمالي يفضل طبيعي: من غير مباني ولا إضاءة'}];
+const fill=(t,m)=>t.replace(/\{(\w+)\}/g,(_,k)=>m[k]??'');
+const col=a=>a.ph===null?WILD:PH[a.ph].c, phl=a=>a.ph===null?'محمي، من غير بنا':`المرحلة ${a.ph}`;
+fetch('assets/model/plan_pins.json').then(r=>r.json()).then(J=>{
+ const m={e:J.villas.east,w:J.villas.west,span:J.bridge_span_m};
+ const map=document.getElementById('layMap'),list=document.getElementById('layList');
+ list.innerHTML=AM.map((a,i)=>`<li data-k="${a.k}"><span class="n" style="background:${col(a)}">${i+1}</span><div><b>${a.t}</b><small>${fill(a.d,m)} · ${phl(a)}</small></div></li>`).join('');
+ AM.forEach((a,i)=>{const p=J.pins[a.k];if(!p)return;
+  const b=document.createElement('button');b.type='button';b.className='lay-pin';b.dataset.k=a.k;b.textContent=i+1;
+  b.style.left=Math.min(96,Math.max(4,p[0]))+'%';b.style.top=Math.min(95,Math.max(5,p[1]))+'%';b.style.background=col(a);
+  b.title=a.t;b.setAttribute('aria-label',`${i+1}: ${a.t}`);map.appendChild(b);});
+ const hi=(k,on)=>document.querySelectorAll(`#layout [data-k="${k}"]`).forEach(el=>el.classList.toggle('hi',on));
+ document.querySelectorAll('#layout [data-k]').forEach(el=>{el.addEventListener('mouseenter',()=>hi(el.dataset.k,true));el.addEventListener('mouseleave',()=>hi(el.dataset.k,false));
+  el.addEventListener('click',()=>{document.querySelectorAll('#layout .hi').forEach(x=>x.classList.remove('hi'));hi(el.dataset.k,true);});});
+ document.getElementById('phList').innerHTML=PH.map((p,i)=>`<div class="ph-card" style="--c:${p.c}"><div class="yr">المرحلة ${i} · <span class="ltr">${p.yr}</span></div><h3>${p.t}</h3><ul>${p.items.map(x=>`<li>${fill(x,m)}</li>`).join('')}</ul>${i===1?'<div class="k">أول حاجة تتباع: الكوبري والفندق، نفس رحلة الديمو</div>':''}</div>`).join('');
+}).catch(e=>console.warn('plan_pins',e));
+})();
+</script>
+<script src="../shared/switcher.js" data-project="island" defer></script>
+</body>
+</html>
