@@ -98,6 +98,14 @@ body.present .bar b{font-size:28px}body.present .bar .tr{height:40px}body.presen
 body.closed .ballot{display:none}
 .closedmsg{display:none;margin-top:40px;padding:22px 24px;border-radius:18px;background:var(--ink);color:var(--paper);font-size:17px}
 body.closed:not(.static):not(.present) .closedmsg{display:block}
+/* end-of-vote screen (normal link after the reveal) */
+body.closed:not(.present):not(.browse) header,body.closed:not(.present):not(.browse) .grid{display:none}
+body.closed:not(.present) .closedmsg{margin-top:7vh;padding:34px 30px;text-align:center}
+.closedmsg h2{margin:0 0 8px;font:800 clamp(34px,5vw,64px)/1.15 'Cairo';color:var(--gold)}
+.closedmsg p{margin:0 0 18px;font-size:18px}
+.closedmsg button{all:unset;cursor:pointer;padding:10px 20px;border-radius:99px;border:1px solid #6b665d;font:700 15px/1 'Cairo'}
+.closedmsg button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+body.closed:not(.present) .res h2{font-size:clamp(30px,3.6vw,52px)}
 body.present .cd div{min-width:150px;padding:26px 14px}body.present .cd b{font-size:84px}body.present .cd small{font-size:20px}
 body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24px}
 @media (max-width:640px){.cd{gap:8px}.cd div{min-width:64px;padding:10px 6px}.cd b{font-size:28px}}
@@ -128,7 +136,7 @@ body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24
   </form>
 
   <div class="static-note" id="staticNote">التصويت مش متوصل دلوقتي. تقدر تتفرج على المشاريع وتنزّل الـ PDF بتاعها، وجرب تاني بعد شوية.</div>
-  <div class="closedmsg">التصويت خلص. شكراً لكل اللي صوّت! النتيجة تحت.</div>
+  <div class="closedmsg"><h2>التصويت خلص</h2><p>شكراً لكل اللي صوّت! دي النتيجة النهائية.</p><button type="button" id="browse">شوف المشاريع تاني</button></div>
 
   <section class="res" id="res">
     <div class="hd"><h2 id="resH">النتيجة</h2><span class="tot" id="tot"></span></div>
@@ -285,11 +293,14 @@ function showResults(R){
       $("go").onclick = () => { staged = true; $("locked").hidden = true; drawBars(last, true); }; }
     return;
   }
+  if (!present && !staged && !R.preview) {            /* end-of-vote screen: play the reveal once by itself */
+    staged = true; $("locked").hidden = true; drawBars(R, true); return; }
   if (staging) return;
   $("locked").hidden = true; drawBars(R, false);
 }
 
 const refresh = () => getResults().then(showResults).catch(() => {});
+$("browse").onclick = () => { const on = document.body.classList.toggle("browse"); $("browse").textContent = on ? "ارجع للنتيجة" : "شوف المشاريع تاني"; if (!on) scrollTo({top: 0, behavior: "smooth"}); };
 
 $("ballot").addEventListener("submit", e => {
   e.preventDefault(); if (!pick) return;
