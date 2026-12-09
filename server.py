@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VOTES = os.path.join(HERE, "votes.json")
 PORT = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8770
 LOCK = threading.Lock()
-REVEAL = "2026-12-14T10:00:00+02:00"      # same as google_backend/Code.gs: voting closes, results open
+REVEAL = "2026-12-14T15:00:00+02:00"      # same as google_backend/Code.gs: voting closes, results open
 ADMIN_KEY = os.environ.get("VOTE_KEY", "")   # optional: set VOTE_KEY to peek with /?results&key=...
 HIDDEN = {"/votes.json", "/votes.json.tmp", "/server.py"}
 

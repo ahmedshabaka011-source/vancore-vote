@@ -16,11 +16,11 @@ create table if not exists public.vote_settings (
 alter table public.vote_settings
   add column if not exists salt text not null default encode(extensions.gen_random_bytes(16), 'hex');
 insert into public.vote_settings (id, reveal_at, admin_key, projects)
-values (1, '2026-12-14 10:00:00+02', 'change-me-to-a-secret-word', array['canyon','terraces','island','siwa'])
+values (1, '2026-12-14 15:00:00+02', 'change-me-to-a-secret-word', array['canyon','terraces','island','siwa'])
 on conflict (id) do nothing;
 -- To change them later, e.g.:
 --   update public.vote_settings set admin_key = 'my-secret-word' where id = 1;
---   update public.vote_settings set reveal_at = '2026-12-14 10:00:00+02' where id = 1;
+--   update public.vote_settings set reveal_at = '2026-12-14 15:00:00+02' where id = 1;
 
 -- 2. votes: one row per Google account (voter = scrambled code, never the email) ---------------
 create table if not exists public.votes (
