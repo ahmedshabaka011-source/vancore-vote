@@ -1,6 +1,6 @@
 # Vote setup: Supabase + Google sign-in
 
-Static site (GitHub Pages) + Supabase database. Every vote needs a Google sign-in: one vote per Google account, on any browser or device. The votes table stores only a scrambled code, never the email. Results stay locked until **Mon 14 Dec 2026, 15:00 (3 PM) Cairo**; voting closes then.
+Static site (GitHub Pages) + Supabase database. Every vote needs a Google sign-in: one vote per Google account, on any browser or device. The votes table stores only a scrambled code, never the email. Results stay locked until **Mon 14 Dec 2026, 00:00 (midnight Sun→Mon) Cairo**; voting closes then.
 
 ## 1. Database
 SQL Editor > New query: paste all of `setup.sql`, Run (Supabase asks to confirm: OK). Safe to run again.
@@ -21,11 +21,11 @@ Authentication > URL Configuration:
 `config.js`: `supabaseUrl` + the **anon public** key (Project Settings > API Keys > Legacy). Upload the folder; GitHub > Settings > Pages > `main` / root.
 
 ## Links
-- Vote: the site link. Monday screen: `<link>/?results` (button **اكشف النتيجة** at 15:00).
+- Vote: the site link. Reveal screen: `<link>/?results` (button **اكشف النتيجة** at midnight).
 - Optional peek: `update public.vote_settings set admin_key = 'word' where id = 1;` then `<link>/?results&key=word`.
 
 ## Changes later
-- Reveal: `update public.vote_settings set reveal_at = '2026-12-14 15:00:00+02' where id = 1;`
+- Reveal: `update public.vote_settings set reveal_at = '2026-12-14 00:00:00+02' where id = 1;`
 - Start over: `delete from public.votes where true;`
 - Projects: `update public.vote_settings set projects = array['canyon','terraces','island','siwa'] where id = 1;` (+ README).
 

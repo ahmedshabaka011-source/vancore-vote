@@ -7,5 +7,5 @@ Anonymous vote between the demo projects: one vote per browser, which can be cha
 - Votes: `votes.json`. To reset the vote, stop the server and write `{}` into it.
 - Firewall: the first time, Windows may ask to allow Python on port 8770. Allow it for Domain/Private networks.
 - Online (any static host + Supabase): **start with `supabase/SETUP_SUPABASE.md`**.
-- Results are locked until Monday 14 Dec 2026 15:00 (3 PM) Cairo (`vote_settings` in Supabase, `REVEAL` in `server.py` for the office server); voting closes then. Big screen: `/?results`.
+- Results are locked until Monday 14 Dec 2026 00:00 (midnight Sun→Mon) Cairo (`vote_settings` in Supabase, `REVEAL` in `server.py` for the office server); voting closes then. Big screen: `/?results`.
 - Add a project: put its page in `site/<slug>/` (with `assets/hero.jpg`), its PDF in `pdf/`, and add it to `projects.json`, the `PROJECTS` list at the top of the script in `index.html` and `projects` in Supabase `vote_settings`.
