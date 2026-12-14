@@ -105,6 +105,8 @@ body.closed:not(.present) .closedmsg{margin-top:7vh;padding:34px 30px;text-align
 .closedmsg p{margin:0 0 18px;font-size:18px}
 .closedmsg button{all:unset;cursor:pointer;padding:10px 20px;border-radius:99px;border:1px solid #6b665d;font:700 15px/1 'Cairo'}
 .closedmsg button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.adjnote{margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px dashed var(--gold);font:600 15px/1.6 'Cairo';color:var(--muted)}
+.res:has(.bars[hidden]) .adjnote{display:none}
 body.closed:not(.present) .res h2{font-size:clamp(30px,3.6vw,52px)}
 body.present .cd div{min-width:150px;padding:26px 14px}body.present .cd b{font-size:84px}body.present .cd small{font-size:20px}
 body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24px}
@@ -143,6 +145,7 @@ body.present .locked{border:0;font-size:22px}body.present .locked p{font-size:24
     <div class="locked" id="locked"></div>
     <div class="bars" id="bars" hidden></div>
     <div id="winBox"></div>
+    <p class="adjnote" id="adjnote">ملاحظة: النتيجة فيها ٤ أصوات لـ «كرشيف · سيوة» اتضافت يدوياً من المنظّم، لناس صوتهم ما اتسجلش بسبب مشكلة في الدخول.</p>
     <div class="cm" id="cm" hidden></div>
   </section>
 </main>
